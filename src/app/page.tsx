@@ -1,5 +1,5 @@
 // import Footer from "@/components/footer";
-// import Banner from "@/components/homePage/banner";
+import Banner from "@/components/homePage/banner";
 // import Border from "@/components/homePage/border";
 // import Categories from "@/components/homePage/category";
 // import Feature from "@/components/homePage/feature";
@@ -12,15 +12,15 @@ export default function Home() {
   return (
    <div>
     <Navbar />
-      {/* <Banner />
-      <Feature />
-      <Border />
-      <HowItWorks />
-      <Border />
-      <Categories />
-      <Border />
-      <WhyChooseUs />
-       <Footer /> */}
+      <Banner />
+      {/* <Feature /> */}
+      {/* <Border /> */}
+      {/* <HowItWorks /> */}
+      {/* <Border /> */}
+      {/* <Categories /> */}
+      {/* <Border /> */}
+      {/* <WhyChooseUs /> */}
+       {/* <Footer /> */}
    </div>
   );
 }
