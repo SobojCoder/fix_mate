@@ -3,8 +3,8 @@ import Banner from "@/components/homePage/banner";
 import Border from "@/components/homePage/border";
 import Categories from "@/components/homePage/category";
 import Feature from "@/components/homePage/feature";
-// import HowItWorks from "@/components/homePage/HowFixMateWorks";
-// import WhyChooseUs from "@/components/homePage/WhyChooseUs";
+import HowItWorks from "@/components/homePage/HowFixMateWorks";
+import WhyChooseUs from "@/components/homePage/WhyChooseUs";
 import Navbar from "@/components/navbar";
 import Image from "next/image";
 
@@ -15,11 +15,11 @@ export default function Home() {
       <Banner />
       <Feature />
       <Border />
-      {/* <HowItWorks /> */}
+      <HowItWorks />
       <Border />
       <Categories />
       <Border />
-      {/* <WhyChooseUs /> */}
+      <WhyChooseUs />
        {/* <Footer /> */}
    </div>
   );
