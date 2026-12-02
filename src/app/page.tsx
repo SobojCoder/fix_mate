@@ -1,4 +1,5 @@
 // import Footer from "@/components/footer";
+import Footer from "@/components/footer";
 import Banner from "@/components/homePage/banner";
 import Border from "@/components/homePage/border";
 import Categories from "@/components/homePage/category";
@@ -20,7 +21,7 @@ export default function Home() {
       <Categories />
       <Border />
       <WhyChooseUs />
-       {/* <Footer /> */}
+       <Footer />
    </div>
   );
 }
