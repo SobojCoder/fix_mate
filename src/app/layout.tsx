@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +24,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster
+          toastOptions={{
+            style: {
+              background: "#0B1020",
+              color: "#fff",
+              border: "1px solid rgba(255,255,255,0.12)",
+            },
+            success: { iconTheme: { primary: "#FFB020", secondary: "#05070D" } },
+            error: { iconTheme: { primary: "#EF4444", secondary: "#05070D" } },
+          }}
+        />
+       
+      </body>
     </html>
   );
 }
