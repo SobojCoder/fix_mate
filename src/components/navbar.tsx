@@ -265,7 +265,7 @@ export default function Navbar() {
 
 
 
-                  {/* <div className="p-2">
+                  <div className="p-2">
                     <Link
                       href="/profile"
                       onClick={() => setUserMenuOpen(false)}
@@ -303,7 +303,7 @@ export default function Navbar() {
                       <HiOutlineWrench className="h-5 w-5 text-[#FFB020]" />
                       Services
                     </Link>
-                  </div> */}
+                  </div>
 
                   <div
                     className="h-px"
@@ -407,7 +407,7 @@ export default function Navbar() {
                 {/* change 2 */}
 
 
-                {/* <div className="mt-3 grid gap-1">
+                <div className="mt-3 grid gap-1">
                   <Link
                     href="/profile"
                     onClick={() => setMobileOpen(false)}
@@ -448,7 +448,7 @@ export default function Navbar() {
                     <HiOutlineArrowRightOnRectangle className="h-5 w-5" />
                     Sign Out
                   </button>
-                </div> */}
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
