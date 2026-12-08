@@ -144,7 +144,7 @@ export default function Navbar() {
     : "border-slate-200 text-slate-700 hover:bg-slate-100";
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+   <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
       <nav
         className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-2xl border px-4 py-2.5 shadow-[0_8px_30px_rgba(37,99,235,0.18)] backdrop-blur-xl ${shell}`}
         aria-label="Main navigation"

@@ -1,20 +1,20 @@
 
-"use client";
+    "use client";
 
-import { usePathname } from "next/navigation";
-import Navbar from "./navbar";
+    import { usePathname } from "next/navigation";
+    import Navbar from "./navbar";
 
-export default function ConditionalNavbar() {
-  const pathname = usePathname();
+    export default function ConditionalNavbar() {
+    const pathname = usePathname();
 
-  const hideNavbar =
-    pathname.startsWith("/dashboard") ||
-    pathname === "/sign-in" ||
-    pathname === "/sign-up";
+    const hideNavbar =
+        pathname.startsWith("/dashboard") ||
+        pathname === "/sign-in" ||
+        pathname === "/sign-up";
 
-  if (hideNavbar) {
-    return null;
-  }
+    if (hideNavbar) {
+        return null;
+    }
 
-  return <Navbar />;
-}
+    return <Navbar />;
+    }

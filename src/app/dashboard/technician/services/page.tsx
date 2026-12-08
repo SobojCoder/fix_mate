@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Wrench,
@@ -11,8 +12,9 @@ import {
   Eye,
   Pencil,
   Trash2,
+  CheckCircle,
+  XCircle,
 } from "lucide-react";
-
 
 import { authClient } from "@/lib/auth/auth-client";
 
@@ -20,10 +22,13 @@ interface IService {
   _id: string;
   title: string;
   category: string;
+  image: string;
   basePrice: number;
-  estimatedDuration: string;
+  duration: string;
+  serviceMode: string;
+  serviceArea: string;
   technicianEmail: string;
-  approvalStatus: "Pending" | "Approved" | "Rejected";
+  approvalStatus: "pending" | "approved" | "rejected";
   isAvailable: boolean;
 }
 
@@ -36,9 +41,11 @@ export default function MyServicesPage() {
   const [services, setServices] = useState<IService[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const email = session?.user?.email;
 
+  // Fetch Technician Services
   useEffect(() => {
     if (isPending || !email) return;
 
@@ -80,12 +87,13 @@ export default function MyServicesPage() {
     };
   }, [email, isPending]);
 
+  // Status Style
   const getStatusStyle = (status: string) => {
-    switch (status) {
-      case "Approved":
+    switch (status.toLowerCase()) {
+      case "approved":
         return "bg-green-500/10 text-green-400 border-green-500/20";
 
-      case "Rejected":
+      case "rejected":
         return "bg-red-500/10 text-red-400 border-red-500/20";
 
       default:
@@ -93,7 +101,37 @@ export default function MyServicesPage() {
     }
   };
 
-  // Session loading
+  // Delete Service
+  const handleDelete = async (id: string) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this service?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      setDeletingId(id);
+      setError("");
+
+      const res = await fetch(`${API_URL}/services/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to delete service");
+      }
+
+      setServices((prev) =>
+        prev.filter((service) => service._id !== id)
+      );
+    } catch (error) {
+      setError("Could not delete service. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  // Session Loading
   if (isPending) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -102,7 +140,7 @@ export default function MyServicesPage() {
     );
   }
 
-  // No logged-in user
+  // Not Logged In
   if (!email) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -113,7 +151,7 @@ export default function MyServicesPage() {
     );
   }
 
-  // API loading
+  // Loading Services
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -126,6 +164,21 @@ export default function MyServicesPage() {
       </div>
     );
   }
+
+  // Statistics
+  const totalServices = services.length;
+
+  const approvedServices = services.filter(
+    (service) => service.approvalStatus.toLowerCase() === "approved"
+  ).length;
+
+  const pendingServices = services.filter(
+    (service) => service.approvalStatus.toLowerCase() === "pending"
+  ).length;
+
+  const rejectedServices = services.filter(
+    (service) => service.approvalStatus.toLowerCase() === "rejected"
+  ).length;
 
   return (
     <div className="space-y-7">
@@ -151,54 +204,48 @@ export default function MyServicesPage() {
         </Link>
       </div>
 
+      {/* Error Message */}
+      {error && (
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+
       {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
         {/* Total */}
-        <div className="rounded-2xl border border-white/10 bg-[#0B1020] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-400">
-              Total Services
-            </p>
-            <Wrench className="text-blue-400" size={22} />
-          </div>
-
-          <h2 className="mt-3 text-3xl font-bold text-white">
-            {services.length}
-          </h2>
-        </div>
+        <StatCard
+          title="Total Services"
+          value={totalServices}
+          icon={<Wrench size={22} />}
+          color="text-blue-400"
+        />
 
         {/* Approved */}
-        <div className="rounded-2xl border border-white/10 bg-[#0B1020] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-400">
-              Approved
-            </p>
-            <Wrench className="text-green-400" size={22} />
-          </div>
-
-          <h2 className="mt-3 text-3xl font-bold text-white">
-            {services.filter(
-              (s) => s.approvalStatus === "Approved"
-            ).length}
-          </h2>
-        </div>
+        <StatCard
+          title="Approved"
+          value={approvedServices}
+          icon={<CheckCircle size={22} />}
+          color="text-green-400"
+        />
 
         {/* Pending */}
-        <div className="rounded-2xl border border-white/10 bg-[#0B1020] p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-400">
-              Pending
-            </p>
-            <Clock className="text-yellow-400" size={22} />
-          </div>
+        <StatCard
+          title="Pending"
+          value={pendingServices}
+          icon={<Clock size={22} />}
+          color="text-yellow-400"
+        />
 
-          <h2 className="mt-3 text-3xl font-bold text-white">
-            {services.filter(
-              (s) => s.approvalStatus === "Pending"
-            ).length}
-          </h2>
-        </div>
+        {/* Rejected */}
+        <StatCard
+          title="Rejected"
+          value={rejectedServices}
+          icon={<XCircle size={22} />}
+          color="text-red-400"
+        />
+
       </div>
 
       {/* Services Table */}
@@ -214,18 +261,7 @@ export default function MyServicesPage() {
           </p>
         </div>
 
-        {/* Error */}
-        {error ? (
-          <div className="p-10 text-center">
-            <p className="text-red-400">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-            >
-              Try Again
-            </button>
-          </div>
-        ) : services.length === 0 ? (
+        {services.length === 0 ? (
 
           /* Empty State */
           <div className="p-12 text-center">
@@ -239,7 +275,7 @@ export default function MyServicesPage() {
             </h3>
 
             <p className="mt-2 text-sm text-slate-400">
-              You haven't added any services yet.
+              You haven&apos;t added any services yet.
             </p>
 
             <Link
@@ -255,7 +291,7 @@ export default function MyServicesPage() {
 
           /* Table */
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left">
+            <table className="w-full min-w-[1000px] text-left">
 
               <thead className="border-b border-white/10 bg-white/[0.03]">
                 <tr className="text-xs uppercase tracking-wider text-slate-400">
@@ -272,6 +308,7 @@ export default function MyServicesPage() {
               <tbody className="divide-y divide-white/10">
 
                 {services.map((service) => (
+
                   <tr
                     key={service._id}
                     className="transition hover:bg-white/[0.03]"
@@ -279,13 +316,32 @@ export default function MyServicesPage() {
 
                     {/* Service */}
                     <td className="px-6 py-5">
-                      <p className="font-semibold text-white">
-                        {service.title}
-                      </p>
+                      <div className="flex items-center gap-3">
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        ID: {service._id.slice(-8)}
-                      </p>
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-slate-800">
+                          <Image
+                            src={
+                              service.image ||
+                              "/images/repair-hero.jpg"
+                            }
+                            alt={service.title}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                        </div>
+
+                        <div>
+                          <p className="font-semibold text-white">
+                            {service.title}
+                          </p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            ID: {service._id.slice(-8)}
+                          </p>
+                        </div>
+
+                      </div>
                     </td>
 
                     {/* Category */}
@@ -308,7 +364,7 @@ export default function MyServicesPage() {
 
                     {/* Duration */}
                     <td className="px-6 py-5 text-sm text-slate-300">
-                      {service.estimatedDuration}
+                      {service.duration}
                     </td>
 
                     {/* Approval */}
@@ -337,41 +393,45 @@ export default function MyServicesPage() {
                       </span>
                     </td>
 
+                    {/* Actions */}
+                    <td className="px-6 py-5">
+                      <div className="flex items-center gap-2">
 
-<td className="px-6 py-5">
-  <div className="flex items-center gap-2">
+                        {/* View */}
+                        <Link
+                          href={`/services/${service._id}`}
+                          title="View Service"
+                          className="grid size-9 place-items-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400 transition hover:bg-blue-500 hover:text-white"
+                        >
+                          <Eye size={17} />
+                        </Link>
 
-    {/* View */}
-    <Link
-      href={`/services/${service._id}`}
-      title="View Service"
-      className="grid size-9 place-items-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-400 transition hover:bg-blue-500 hover:text-white"
-    >
-      <Eye size={17} />
-    </Link>
+                        {/* Edit */}
+                        <Link
+                          href={`/dashboard/technician/services/edit/${service._id}`}
+                          title="Edit Service"
+                          className="grid size-9 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400 transition hover:bg-amber-500 hover:text-white"
+                        >
+                          <Pencil size={17} />
+                        </Link>
 
-    {/* Edit */}
-    <Link
-      href={`/dashboard/technician/services/edit/${service._id}`}
-      title="Edit Service"
-      className="grid size-9 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400 transition hover:bg-amber-500 hover:text-white"
-    >
-      <Pencil size={17} />
-    </Link>
+                        {/* Delete */}
+                        <button
+                          type="button"
+                          title="Delete Service"
+                          disabled={deletingId === service._id}
+                          onClick={() => handleDelete(service._id)}
+                          className="grid size-9 place-items-center rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 transition hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {deletingId === service._id ? (
+                            <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                          ) : (
+                            <Trash2 size={17} />
+                          )}
+                        </button>
 
-    {/* Delete */}
-    <button
-      type="button"
-      title="Delete Service"
-      
-      className="grid size-9 place-items-center rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 transition hover:bg-red-500 hover:text-white"
-    >
-      <Trash2 size={17} />
-    </button>
-
-  </div>
-</td>
-
+                      </div>
+                    </td>
 
                   </tr>
                 ))}
@@ -380,7 +440,39 @@ export default function MyServicesPage() {
             </table>
           </div>
         )}
+
       </div>
+    </div>
+  );
+}
+
+// Reusable Statistics Card
+function StatCard({
+  title,
+  value,
+  icon,
+  color,
+}: {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  color: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-[#0B1020] p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-400">
+          {title}
+        </p>
+
+        <span className={color}>
+          {icon}
+        </span>
+      </div>
+
+      <h2 className="mt-3 text-3xl font-bold text-white">
+        {value}
+      </h2>
     </div>
   );
 }
