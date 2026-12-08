@@ -6,13 +6,11 @@ import Categories from "@/components/homePage/category";
 import Feature from "@/components/homePage/feature";
 import HowItWorks from "@/components/homePage/HowFixMateWorks";
 import WhyChooseUs from "@/components/homePage/WhyChooseUs";
-import Navbar from "@/components/navbar";
-import Image from "next/image";
+
 
 export default function Home() {
   return (
    <div>
-    <Navbar />
       <Banner />
       <Feature />
       <Border />
