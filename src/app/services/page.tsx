@@ -191,7 +191,7 @@ export default async function ServicesPage({
             </h3>
 
             <p className="mx-auto mt-3 max-w-md text-gray-400">
-              We couldn't find any services matching your search.
+              We couldn&apos;t find any services matching your search.
               Try changing your category or filters.
             </p>
 
@@ -216,6 +216,8 @@ export default async function ServicesPage({
                     <Image
                       src={service.image}
                       alt={service.title}
+                      width={200}
+                      height={200}
                       className="h-full w-full object-cover transition duration-300 hover:scale-105"
                     />
                   ) : (
