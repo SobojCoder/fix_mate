@@ -10,11 +10,13 @@ const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 interface BookingFormProps {
   serviceId: string;
   serviceTitle: string;
+  technicianEmail: string;
 }
 
 export default function BookingForm({
   serviceId,
   serviceTitle,
+  technicianEmail
 }: BookingFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,6 +55,7 @@ export default function BookingForm({
         body: JSON.stringify({
           serviceId,
           serviceTitle,
+          technicianEmail,
           ...formData,
         }),
       });

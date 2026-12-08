@@ -63,7 +63,7 @@ const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {
   ],
   technician: [
     { label: "Overview", href: "/dashboard/technician", icon: LayoutGrid },
-    { label: "Job Requests", href: "/dashboard/technician/jobs", icon: ClipboardList },
+    { label: "Job Requests", href: "/dashboard/technician/requests", icon: ClipboardList },
     { label: "add-service", href: "/dashboard/technician/services/new", icon: PlusCircle },
     { label: "My Services", href: "/dashboard/technician/services", icon: Wrench },
     { label: "Earnings", href: "/dashboard/technician/earnings", icon: Wallet },
