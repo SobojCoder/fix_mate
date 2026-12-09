@@ -31,6 +31,7 @@ interface RepairRequest {
 
 export default function RepairRequests() {
   const [requests, setRequests] = useState<RepairRequest[]>([]);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -65,6 +66,54 @@ export default function RepairRequests() {
 
     fetchRequests();
   }, []);
+
+
+const handleStatusChange = async (
+  id: string,
+  newStatus: string
+) => {
+  try {
+    setUpdatingId(id);
+
+    const res = await fetch(
+      `${API_URL}/repair-requests/${id}/status`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          status: newStatus,
+        }),
+      }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || "Status update failed");
+    }
+
+    // Update UI without reloading
+    setRequests((prev) =>
+      prev.map((request) =>
+        request._id === id
+          ? { ...request, status: newStatus }
+          : request
+      )
+    );
+
+  } catch (error) {
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong"
+    );
+  } finally {
+    setUpdatingId(null);
+  }
+};
+
 
   const filteredRequests = requests.filter((request) => {
     const matchesSearch =
@@ -219,11 +268,38 @@ export default function RepairRequests() {
                   </p>
                 </div>
 
-                <span
-                  className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${statusStyle(request.status)}`}
-                >
-                  {request.status}
-                </span>
+                
+<div className="flex flex-col items-end gap-2">
+
+  <span
+    className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap ${statusStyle(request.status)}`}
+  >
+    {request.status}
+  </span>
+
+  <select
+    value={request.status}
+    disabled={updatingId === request._id}
+    onChange={(e) =>
+      handleStatusChange(request._id, e.target.value)
+    }
+    className="bg-[#05070D] border border-gray-700 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
+  >
+    <option value="Requested">Requested</option>
+    <option value="Accepted">Accepted</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Completed">Completed</option>
+    <option value="Rejected">Rejected</option>
+  </select>
+
+  {updatingId === request._id && (
+    <span className="text-xs text-blue-400">
+      Updating...
+    </span>
+  )}
+
+</div>
+
 
               </div>
 
