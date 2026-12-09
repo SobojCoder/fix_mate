@@ -258,12 +258,7 @@ export default function MyBookingsPage() {
                     Details
                   </Link>
 
-                  <Link
-                    href={`/services/${booking.serviceId}`}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-[#FFB020]/50 hover:text-[#FFB020]"
-                  >
-                    View Service
-                  </Link>
+                  
 
                   <button
                     type="button"
