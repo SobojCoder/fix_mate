@@ -2,6 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import SaveService from "@/components/services/SaveService";
+
 interface IService {
   _id: string;
   title: string;
@@ -215,7 +217,7 @@ export default async function ServicesPage({
                 className="overflow-hidden rounded-2xl border border-white/10 bg-[#0B1020] transition duration-300 hover:-translate-y-1 hover:border-blue-500/50"
               >
                 {/* Image */}
-                <div className="h-48 overflow-hidden bg-[#111827]">
+                <div className="relative h-48 overflow-hidden bg-[#111827]">
                   {service.image ? (
                     <Image
                       src={service.image}
@@ -229,6 +231,11 @@ export default async function ServicesPage({
                       No Image Available
                     </div>
                   )}
+
+                  {/* Save (bookmark) toggle */}
+                  <div className="absolute right-3 top-3 z-10">
+                    <SaveService service={service} />
+                  </div>
                 </div>
 
                 {/* Card Content */}

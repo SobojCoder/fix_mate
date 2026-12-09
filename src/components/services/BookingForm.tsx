@@ -5,6 +5,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
+import { authClient } from "@/lib/auth/auth-client";
+
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 interface BookingFormProps {
@@ -18,6 +20,8 @@ export default function BookingForm({
   serviceTitle,
   technicianEmail
 }: BookingFormProps) {
+  const { data: session } = authClient.useSession();
+
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,6 +60,9 @@ export default function BookingForm({
           serviceId,
           serviceTitle,
           technicianEmail,
+          /* So the booking shows up in the customer's My Bookings list */
+          customerName: session?.user?.name,
+          customerEmail: session?.user?.email,
           ...formData,
         }),
       });

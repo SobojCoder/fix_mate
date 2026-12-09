@@ -77,7 +77,7 @@ export default async function ServiceDetails({
           </div>
 
           <div className="absolute top-5 right-5 z-10">
-            <SaveService serviceId={service._id} />
+            <SaveService service={service} />
           </div>
         </div>
 
