@@ -31,6 +31,10 @@ interface ServicesPageProps {
 const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 
+// Fresh filtered results on every request (searchParams + no-store fetch),
+// so the route renders per-request instead of prerendering
+export const instant = false;
+
 export default async function ServicesPage({
   searchParams,
 }: ServicesPageProps) {

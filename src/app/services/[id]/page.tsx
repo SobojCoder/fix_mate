@@ -39,6 +39,10 @@ async function getService(id: string) {
   }
 }
 
+// Fresh service data on every request (params + no-store fetch),
+// so the route renders per-request instead of prerendering
+export const instant = false;
+
 export default async function ServiceDetails({
   params,
 }: {

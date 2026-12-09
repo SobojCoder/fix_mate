@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Bookmark } from "lucide-react";
 
-export default function SaveService({ serviceId }) {
+export default function SaveService({ serviceId }: { serviceId: string }) {
   const [saved, setSaved] = useState(false);
 
   return (

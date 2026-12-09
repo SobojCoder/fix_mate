@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -56,7 +56,7 @@ type SessionUser = {
 const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {
   customer: [
     { label: "Overview", href: "/dashboard/customer", icon: LayoutGrid },
-    { label: "My Bookings", href: "/dashboard/customer/bookings", icon: ClipboardList },
+    { label: "My Bookings", href: "/dashboard/customer/my-booking", icon: ClipboardList },
     { label: "Saved Services", href: "/dashboard/customer/saved", icon: Heart },
     { label: "Payments", href: "/dashboard/customer/payments", icon: CreditCard },
     { label: "Settings", href: "/dashboard/customer/settings", icon: Settings },
@@ -167,6 +167,59 @@ const DashboardSkeleton = () => (
    Sidebar
    ══════════════════════════════════════════════ */
 
+const MenuSkeleton = () => (
+  <div className="space-y-3 p-4">
+    {Array.from({ length: 6 }).map((_, i) => (
+      <div key={i} className="h-11 animate-pulse rounded-xl bg-white/5" />
+    ))}
+  </div>
+);
+
+/* The menu reads usePathname for the active item. On dynamic routes that URL
+   data only exists at runtime, so it renders behind a Suspense boundary. */
+const SidebarMenu = ({
+  role,
+  onClose,
+}: {
+  role: DashboardRole;
+  onClose: () => void;
+}) => {
+  const pathname = usePathname();
+
+  const isActive = (href: string) => pathname === href;
+
+  const menu = menuItemsByRole[role];
+
+  return (
+    <nav
+      className="flex-1 space-y-1 overflow-y-auto p-4"
+      aria-label="Dashboard navigation"
+    >
+      {menu.map((item) => {
+        const active = isActive(item.href);
+        const Icon = item.icon;
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+              active
+                ? "bg-[#2563EB] text-white shadow-[0_0_16px_rgba(37,99,235,0.35)]"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <Icon size={18} className={active ? "text-[#FFB020]" : ""} />
+            <span className="truncate">{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+};
+
 const Sidebar = ({
   user,
   role,
@@ -180,13 +233,6 @@ const Sidebar = ({
   onClose: () => void;
   pending: boolean;
 }) => {
-  const pathname = usePathname();
-
-  
-const isActive = (href: string) => pathname === href;
-
-  const menu = menuItemsByRole[role];
-
   return (
     <aside
       className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/10 bg-[#0B1020] transition-transform duration-200 lg:translate-x-0 ${
@@ -234,38 +280,11 @@ const isActive = (href: string) => pathname === href;
 
       {/* Menu items for the current accountType */}
       {pending || !user ? (
-        <div className="space-y-3 p-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-11 animate-pulse rounded-xl bg-white/5" />
-          ))}
-        </div>
+        <MenuSkeleton />
       ) : (
-        <nav
-          className="flex-1 space-y-1 overflow-y-auto p-4"
-          aria-label="Dashboard navigation"
-        >
-          {menu.map((item) => {
-            const active = isActive(item.href);
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-[#2563EB] text-white shadow-[0_0_16px_rgba(37,99,235,0.35)]"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                <Icon size={18} className={active ? "text-[#FFB020]" : ""} />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <Suspense fallback={<MenuSkeleton />}>
+          <SidebarMenu role={role} onClose={onClose} />
+        </Suspense>
       )}
 
       {/* Footer note */}

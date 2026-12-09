@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import ConditionalNavbar from "@/components/ConditionalNavbar"
@@ -26,7 +27,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ConditionalNavbar />
+        {/* ConditionalNavbar reads usePathname — on dynamic routes that URL
+            data only exists at runtime, so it streams in behind this boundary */}
+        <Suspense fallback={null}>
+          <ConditionalNavbar />
+        </Suspense>
         {children}
         <Toaster
           toastOptions={{
