@@ -12,7 +12,6 @@ const API_URL =
 
 interface Booking {
   _id: string;
-  serviceId: string;
   serviceTitle: string;
   technicianEmail: string;
   address: string;
@@ -31,25 +30,19 @@ const filters = [
   "Rejected",
 ];
 
-/* Themed status badges — amber/blue for the two primary states */
-const statusStyle = (status: string) => {
-  switch (status) {
-    case "requested":
-      return "border-[#FFB020]/30 bg-[#FFB020]/10 text-[#FFB020]";
-    case "Requested":
-      return "border-[#FFB020]/30 bg-[#FFB020]/10 text-[#FFB020]";
-    case "Accepted":
-      return "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#60A5FA]";
-    case "In Progress":
-      return "border-violet-500/30 bg-violet-500/10 text-violet-400";
-    case "Completed":
-      return "border-emerald-500/30 bg-emerald-500/10 text-emerald-400";
-    case "Rejected":
-      return "border-red-500/30 bg-red-500/10 text-red-400";
-    default:
-      return "border-slate-500/30 bg-slate-500/10 text-slate-400";
-  }
+const badges: Record<string, string> = {
+  Requested: "border-[#FFB020]/30 bg-[#FFB020]/10 text-[#FFB020]",
+  Accepted: "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#60A5FA]",
+  "In Progress": "border-violet-500/30 bg-violet-500/10 text-violet-400",
+  Completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+  Rejected: "border-red-500/30 bg-red-500/10 text-red-400",
 };
+
+/* Status badge — also handles a lowercase first letter from the API */
+const badge = (status: string) =>
+  badges[status] ??
+  badges[status.charAt(0).toUpperCase() + status.slice(1)] ??
+  "border-slate-500/30 bg-slate-500/10 text-slate-400";
 
 export default function MyBookingsPage() {
   const { data: session, isPending } = authClient.useSession();
@@ -60,7 +53,19 @@ export default function MyBookingsPage() {
   const [filter, setFilter] = useState("All");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  /* Confirm, delete on the server, then drop it from the list */
+  /* Fetch this customer's bookings once we know their email */
+  useEffect(() => {
+    if (!email) return;
+
+    fetch(
+      `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`
+    )
+      .then((res) => res.json())
+      .then((data: Booking[]) => setBookings(data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [email]);
+
   const handleDelete = async (id: string) => {
     if (!window.confirm("Delete this booking? This cannot be undone.")) return;
 
@@ -69,7 +74,6 @@ export default function MyBookingsPage() {
       const res = await fetch(`${API_URL}/repair-requests/${id}`, {
         method: "DELETE",
       });
-
       if (!res.ok) throw new Error();
 
       setBookings((prev) => prev.filter((b) => b._id !== id));
@@ -81,31 +85,6 @@ export default function MyBookingsPage() {
     }
   };
 
-  /* Fetch this customer's bookings once we know their email */
-  useEffect(() => {
-    if (!email) return;
-
-    let ignore = false;
-
-    fetch(
-      `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`
-    )
-      .then((res) => res.json())
-      .then((data: Booking[]) => {
-        if (!ignore) setBookings(data);
-      })
-      .catch(() => {
-        /* dashboard layout already shows errors via toast elsewhere */
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false);
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [email]);
-
   if (isPending || loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
@@ -114,20 +93,13 @@ export default function MyBookingsPage() {
     );
   }
 
-  const filtered =
-    filter === "All"
-      ? bookings
-      : bookings.filter((b) => b.status === filter);
-
-  const count = (status: string) =>
-    bookings.filter((b) => b.status === status).length;
+  const shown =
+    filter === "All" ? bookings : bookings.filter((b) => b.status === filter);
+  const count = (s: string) => bookings.filter((b) => b.status === s).length;
 
   const stats = [
     { label: "Total Bookings", value: bookings.length },
-    {
-  label: "Requested",
-  value: count("requested") + count("Requested")
-},
+    { label: "Requested", value: count("requested") + count("Requested") },
     { label: "In Progress", value: count("In Progress") },
     { label: "Completed", value: count("Completed") },
   ];
@@ -152,9 +124,7 @@ export default function MyBookingsPage() {
             className="rounded-2xl border border-white/10 bg-[#0B1020] p-5"
           >
             <p className="text-sm text-slate-400">{item.label}</p>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              {item.value}
-            </h2>
+            <h2 className="mt-2 text-2xl font-bold text-white">{item.value}</h2>
           </div>
         ))}
       </div>
@@ -178,18 +148,13 @@ export default function MyBookingsPage() {
       </div>
 
       {/* Booking cards */}
-      {filtered.length === 0 ? (
+      {shown.length === 0 ? (
         <div className="rounded-2xl border border-white/10 bg-[#0B1020] p-12 text-center">
           <Wrench className="mx-auto mb-4 text-slate-500" size={40} />
-
-          <h3 className="text-lg font-semibold text-white">
-            No bookings found
-          </h3>
-
+          <h3 className="text-lg font-semibold text-white">No bookings found</h3>
           <p className="mt-2 text-sm text-slate-400">
             You haven&apos;t booked any services yet.
           </p>
-
           <Link
             href="/services"
             className="mt-5 inline-block rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
@@ -199,7 +164,7 @@ export default function MyBookingsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((booking) => (
+          {shown.map((booking) => (
             <div
               key={booking._id}
               className="rounded-2xl border border-white/10 bg-[#0B1020] p-5 transition hover:border-[#2563EB]/40"
@@ -210,9 +175,8 @@ export default function MyBookingsPage() {
                     <h3 className="text-lg font-semibold text-white">
                       {booking.serviceTitle}
                     </h3>
-
                     <span
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle(
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${badge(
                         booking.status
                       )}`}
                     >
@@ -229,12 +193,10 @@ export default function MyBookingsPage() {
                       <CalendarDays size={16} className="text-[#FFB020]" />
                       {booking.preferredDate}
                     </span>
-
                     <span className="flex items-center gap-2">
                       <MapPin size={16} className="text-[#2563EB]" />
                       {booking.address}
                     </span>
-
                     <span className="flex items-center gap-2">
                       <Clock size={16} className="text-slate-500" />
                       {new Date(booking.createdAt).toLocaleDateString()}
@@ -244,7 +206,6 @@ export default function MyBookingsPage() {
                   <p className="mt-3 text-sm text-slate-400">
                     Technician: {booking.technicianEmail}
                   </p>
-
                   <p className="mt-2 text-sm text-slate-400">
                     Problem: {booking.problem}
                   </p>
@@ -257,8 +218,6 @@ export default function MyBookingsPage() {
                   >
                     Details
                   </Link>
-
-                  
 
                   <button
                     type="button"
