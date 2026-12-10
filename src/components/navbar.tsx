@@ -279,7 +279,7 @@ export default function Navbar() {
                       Profile
                     </Link>
                     <Link
-                      href={`/dashboard/${user?.accountType?.toLowerCase()}`}
+                      href={`/dashboard/${user?.accountType?.toLowerCase() || "customer"}`}
                       onClick={() => setUserMenuOpen(false)}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                         dark

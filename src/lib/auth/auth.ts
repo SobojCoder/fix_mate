@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin } from "better-auth/plugins";
+import { adminAc, defaultAc, userAc } from "better-auth/plugins/admin/access";
 
 const uri = process.env.BETTER_AUTH_DB_URL!;
 
@@ -13,6 +14,11 @@ if (!uri) {
 const client = new MongoClient(uri);
 
 const db = client.db("FixMate");
+
+/* Roles the admin plugin may assign. `technician` carries no admin
+   permissions — it exists so an admin can promote a user to the technician
+   dashboard (see /dashboard/admin/technicians). */
+const technicianAc = defaultAc.newRole({ user: [], session: [] });
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
@@ -50,6 +56,12 @@ export const auth = betterAuth({
   },
 
   plugins: [
-    admin(),
+    admin({
+      roles: {
+        admin: adminAc,
+        user: userAc,
+        technician: technicianAc,
+      },
+    }),
   ],
 });

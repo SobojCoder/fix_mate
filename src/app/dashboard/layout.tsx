@@ -92,12 +92,15 @@ const accountTypeLabel: Record<DashboardRole, string> = {
 };
 
 /* Sign-up only offers Customer / Technician, so admins come from the
-   Better Auth admin() plugin (role === "admin") — both are honored here. */
+   Better Auth admin() plugin (role === "admin") — both are honored here.
+   The admin dashboard can also promote a user to "technician" through the
+   plugin, so its role wins before the sign-up accountType fallback. */
 const resolveRole = (user: SessionUser | undefined): DashboardRole => {
   if (!user) return "customer";
+  const role = (user.role ?? "").toLowerCase();
   const accountType = (user.accountType ?? "").toLowerCase();
-  if (user.role === "admin" || accountType === "admin") return "admin";
-  if (accountType === "technician") return "technician";
+  if (role === "admin" || accountType === "admin") return "admin";
+  if (role === "technician" || accountType === "technician") return "technician";
   return "customer";
 };
 
@@ -136,32 +139,6 @@ const Avatar = ({
     </span>
   );
 };
-
-const DashboardSkeleton = () => (
-  <div className="flex min-h-screen animate-pulse bg-[#05070D]">
-    {/* Sidebar */}
-    <div className="hidden w-64 flex-col gap-4 border-r border-white/10 bg-[#0B1020] p-5 lg:flex">
-      <div className="flex items-center gap-3">
-        <div className="size-11 rounded-full bg-white/10" />
-        <div className="flex-1 space-y-2">
-          <div className="h-3.5 w-28 rounded bg-white/10" />
-          <div className="h-3 w-16 rounded bg-white/10" />
-        </div>
-      </div>
-      <div className="mt-4 space-y-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-11 rounded-xl bg-white/5" />
-        ))}
-      </div>
-    </div>
-
-    {/* Content */}
-    <div className="flex-1 space-y-4 p-6">
-      <div className="h-14 rounded-xl bg-[#0B1020]" />
-      <div className="h-72 rounded-3xl bg-[#0B1020]" />
-    </div>
-  </div>
-);
 
 /* ══════════════════════════════════════════════
    Sidebar
@@ -505,9 +482,10 @@ export default function DashboardLayout({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  /* Pending, or waiting on the redirect → skeleton only */
-  if (!user) return <DashboardSkeleton />;
-
+  /* The layout must always render `{children}` — returning early without it
+     drops every page below it from the render tree (Next.js instant
+     navigation validation). The sidebar/navbar already show their own
+     skeletons while the session is pending or missing. */
   const role = resolveRole(user);
 
   return (
