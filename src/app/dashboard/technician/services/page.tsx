@@ -69,7 +69,7 @@ export default function MyServicesPage() {
         if (!ignore) {
           setServices(data);
         }
-      } catch (error) {
+      } catch {
         if (!ignore) {
           setError("Could not load your services.");
         }
@@ -124,7 +124,7 @@ export default function MyServicesPage() {
       setServices((prev) =>
         prev.filter((service) => service._id !== id)
       );
-    } catch (error) {
+    } catch {
       setError("Could not delete service. Please try again.");
     } finally {
       setDeletingId(null);

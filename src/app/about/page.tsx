@@ -13,8 +13,6 @@ import {
   Users,
   Wrench,
   CheckCircle,
-  User,
-  Building2,
 } from "lucide-react";
 
 import Navbar from "@/components/navbar";

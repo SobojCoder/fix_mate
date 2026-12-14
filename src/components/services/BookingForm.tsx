@@ -13,12 +13,14 @@ interface BookingFormProps {
   serviceId: string;
   serviceTitle: string;
   technicianEmail: string;
+  finalAmount: number
 }
 
 export default function BookingForm({
   serviceId,
   serviceTitle,
-  technicianEmail
+  technicianEmail,
+  finalAmount
 }: BookingFormProps) {
   const { data: session } = authClient.useSession();
 
@@ -60,6 +62,7 @@ export default function BookingForm({
           serviceId,
           serviceTitle,
           technicianEmail,
+          finalAmount,
           /* So the booking shows up in the customer's My Bookings list */
           customerName: session?.user?.name,
           customerEmail: session?.user?.email,

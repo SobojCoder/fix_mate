@@ -19,9 +19,7 @@ import toast from "react-hot-toast";
 
 import Navbar from "@/components/navbar";
 import { authClient } from "@/lib/auth/auth-client";
-import { BiLeftArrow } from "react-icons/bi";
 import { FaArrowLeft } from "react-icons/fa";
-import Link from "next/link";
 
 type FormState = {
   name: string;

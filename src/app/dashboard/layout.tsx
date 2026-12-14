@@ -30,7 +30,6 @@ import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
 import { MdOutlineDashboard } from "react-icons/md";
-import Footer from "@/components/footer";
 
 /* ══════════════════════════════════════════════
    Menu configuration

@@ -227,6 +227,7 @@ export default async function ServiceDetails({
     serviceId={service._id}
     serviceTitle={service.title}
     technicianEmail={service.technicianEmail}
+    finalAmount={service.basePrice}
   />
 
               <p className="text-xs text-gray-500 text-center mt-4">
