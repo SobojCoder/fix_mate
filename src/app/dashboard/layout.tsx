@@ -15,9 +15,11 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  Moon,
   PlusCircle,
   Settings,
   Star,
+  Sun,
   User,
   UserCheck,
   Users,
@@ -29,6 +31,7 @@ import {
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
+import { useThemeDark, applyTheme } from "@/lib/theme";
 import { MdOutlineDashboard } from "react-icons/md";
 
 /* ══════════════════════════════════════════════
@@ -291,6 +294,11 @@ const DashboardNavbar = ({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
 
+  /* Theme lives on <html>'s class list — shared with the public navbar */
+  const themeDark = useThemeDark();
+
+  const toggleTheme = () => applyTheme(!themeDark);
+
   /* Close the avatar menu on outside click */
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -350,8 +358,20 @@ const DashboardNavbar = ({
           </Link>
         </div>
 
-        {/* Avatar menu */}
-        <div className="relative" ref={menuRef}>
+        {/* Theme toggle + avatar menu */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              themeDark ? "Switch to light mode" : "Switch to dark mode"
+            }
+            className="grid size-10 place-items-center rounded-xl border border-white/15 text-slate-200 transition hover:bg-white/10"
+          >
+            {themeDark ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+
+          <div className="relative" ref={menuRef}>
           {pending || !user ? (
             <span
               aria-hidden
@@ -446,6 +466,7 @@ const DashboardNavbar = ({
               )}
             </>
           )}
+          </div>
         </div>
       </div>
     </header>

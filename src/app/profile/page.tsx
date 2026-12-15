@@ -74,38 +74,60 @@ export default function ProfilePage() {
     if (!isPending && !user) router.replace("/sign-in");
   }, [isPending, user, router]);
 
-  const handlePickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  
+const handlePickImage = async (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = e.target.files?.[0];
 
-    setUploading(true);
-    try {
-      const body = new FormData();
-      body.append("image", file);
+  if (!file) return;
 
-      const res = await fetch("/api/upload", { method: "POST", body });
-      const payload = (await res.json()) as { url?: string; error?: string };
+  setUploading(true);
 
-      if (!res.ok || !payload.url) {
-        toast.error(payload.error || "Upload failed.");
-        return;
-      }
+  try {
+    const body = new FormData();
+    body.append("image", file);
 
-      const { error } = await authClient.updateUser({ image: payload.url });
-      if (error) {
-        toast.error(error.message || "Could not save photo.");
-        return;
-      }
+    // Upload image to ImgBB through Next.js API
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      body,
+    });
 
-      await refetch();
-      toast.success("Profile photo updated.");
-    } catch {
-      toast.error("Upload failed. Please try again.");
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    const payload = await res.json();
+
+    if (!res.ok || !payload.url) {
+      toast.error(payload.error || "Upload failed.");
+      return;
     }
-  };
+
+    // Save ImgBB URL to Better Auth user profile
+    const { error } = await authClient.updateUser({
+      image: payload.url,
+    });
+
+    if (error) {
+      toast.error(error.message || "Could not save photo.");
+      return;
+    }
+
+    await refetch();
+
+    toast.success("Profile photo updated.");
+
+  } catch (error) {
+    console.error(error);
+    toast.error("Upload failed. Please try again.");
+
+  } finally {
+    setUploading(false);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+};
+
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

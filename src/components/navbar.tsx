@@ -18,6 +18,7 @@ import {
 import toast from "react-hot-toast";
 import { MdOutlineDashboard } from "react-icons/md";
 import { authClient } from "@/lib/auth/auth-client";
+import { useThemeDark, applyTheme } from "@/lib/theme";
 
 /*
   Palette
@@ -41,7 +42,6 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   
-  const [dark, setDark] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [, setServicesOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -86,9 +86,10 @@ export default function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+  /* Read the theme straight from <html> — the root layout's inline script
+     restores the saved choice before the first paint, and the dashboard
+     header can flip it too, so the navbar never drifts out of sync. */
+  const dark = useThemeDark();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -143,8 +144,14 @@ export default function Navbar() {
     ? "border-white/15 text-slate-200 hover:bg-white/10"
     : "border-slate-200 text-slate-700 hover:bg-slate-100";
 
+  const isHome = pathname === "/";
+
   return (
-   <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+   <header
+      className={`sticky top-0 z-40 px-3 pt-3 sm:px-6 ${
+        isHome ? "-mb-[73px]" : ""
+      }`}
+   >
       <nav
         className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-2xl border px-4 py-2.5 shadow-[0_8px_30px_rgba(37,99,235,0.18)] backdrop-blur-xl ${shell}`}
         aria-label="Main navigation"
@@ -183,7 +190,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setDark((d) => !d)}
+            onClick={() => applyTheme(!dark)}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className={`grid h-10 w-10 place-items-center rounded-full border transition-colors ${iconBtn}`}
           >

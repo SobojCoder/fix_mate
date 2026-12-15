@@ -22,14 +22,14 @@ export default function Banner() {
         alt="Professional technician repairing electronic devices"
         fill
         priority
-        className="absolute inset-0 -z-20 object-cover object-center"
+        className="hero-image absolute inset-0 -z-20 object-cover object-center"
       />
 
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#05070D] via-[#05070D]/95 to-[#05070D]/20" />
+      {/* Overlay (flips with the theme) */}
+      <div className="hero-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#05070D] via-[#05070D]/95 to-[#05070D]/20" />
 
-      {/* Hero Content */}
-      <div className="relative flex min-h-[520px] items-center px-6 py-16 md:px-14">
+      {/* Hero Content — top padding clears the floating navbar */}
+      <div className="relative flex min-h-[560px] items-center px-6 pb-16 pt-28 md:px-14">
 
         <div className="max-w-2xl">
 

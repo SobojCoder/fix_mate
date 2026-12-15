@@ -84,7 +84,8 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  color-scheme: dark;
+  --background: #05070d;
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
@@ -126,5 +127,316 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LIGHT THEME
+   ───────────────────────────────────────────────────────────
+   The site's palette is hardcoded dark, so light mode simply
+   remaps those exact utility classes. Everything is scoped to
+   html:not(.dark) — the .dark class is flipped by the existing
+   sun/moon toggle in the navbar (and the dashboard header), so
+   dark mode is completely untouched.
+
+   :where() keeps the specificity identical to Tailwind's own
+   utilities, so hover:/group-hover: variants still win and
+   source order decides the ties. No component logic changed.
+   ═══════════════════════════════════════════════════════════ */
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+@layer utilities {
+  /* ── Modern gradients ─────────────────────────────────── */
+  /* Page backdrop: soft blue / amber glow */
+  :where(html:not(.dark)) body {
+    background-color: #ffffff;
+    background-image:
+      radial-gradient(60rem 40rem at 90% -10%, rgb(37 99 235 / 0.1), transparent 60%),
+      radial-gradient(50rem 35rem at -10% 15%, rgb(255 176 32 / 0.1), transparent 60%),
+      linear-gradient(180deg, #ffffff 0%, #f4f8ff 55%, #fffaf2 100%);
+    background-attachment: fixed;
+  }
+
+  /* Base dark surfaces become light gradients */
+  :where(html:not(.dark)) .bg-\[\#05070D\] {
+    background-color: #f8fafc;
+    background-image: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
+  }
+  :where(html:not(.dark)) .bg-\[\#0B1020\] {
+    background-color: #ffffff;
+    background-image: linear-gradient(145deg, #ffffff 0%, #f8fbff 60%, #eef5ff 100%);
+  }
+  :where(html:not(.dark)) .bg-\[\#0E121C\],
+  :where(html:not(.dark)) .bg-\[\#070A12\],
+  :where(html:not(.dark)) .bg-\[\#07090F\] {
+    background-color: #ffffff;
+  }
+  :where(html:not(.dark)) .bg-\[\#111827\],
+  :where(html:not(.dark)) .bg-\[\#151B2B\] {
+    background-color: #eef2f7;
+    background-image: linear-gradient(135deg, #f4f7fc 0%, #e8eefb 100%);
+  }
+
+  /* ── Featured services section adapts to light theme ──── */
+  :where(html:not(.dark)) .bg-\[\#06080F\] {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(48rem 26rem at 100% 0%, rgb(37 99 235 / 0.1), transparent 65%),
+      radial-gradient(40rem 24rem at 0% 100%, rgb(245 158 11 / 0.1), transparent 65%),
+      linear-gradient(180deg, #ffffff 0%, #f2f7ff 55%, #fffaf2 100%);
+  }
+  :where(html:not(.dark)) .bg-\[\#06080F\]\/70 {
+    background-color: rgb(255 255 255 / 0.88);
+  }
+  :where(html:not(.dark)) .bg-\[\#0E1424\] {
+    background-color: #eef2f7;
+  }
+  :where(html:not(.dark)) .feature-grid {
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.06) 1px, transparent 1px);
+  }
+  :where(html:not(.dark)) .feature-gradient-text {
+    background-image: linear-gradient(90deg, #1d4ed8 0%, #0284c7 100%);
+  }
+  :where(html:not(.dark)) .feature-fallback {
+    background-color: #eef2f7;
+    background-image: linear-gradient(135deg, #f1f5fb 0%, #e2e8f0 100%);
+  }
+  :where(html:not(.dark)) .feature-image-shade {
+    background-image: linear-gradient(to top, rgb(15 23 42 / 0.28), transparent 55%);
+  }
+
+  /* Sections: subtle blue + amber glow over a soft sweep */
+  :where(html:not(.dark)) section.bg-\[\#05070D\] {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(48rem 26rem at 100% 0%, rgb(37 99 235 / 0.12), transparent 65%),
+      radial-gradient(40rem 24rem at 0% 100%, rgb(245 158 11 / 0.12), transparent 65%),
+      linear-gradient(180deg, #ffffff 0%, #f1f6ff 100%);
+  }
+
+  /* Brand blue & amber become gradients */
+  :where(html:not(.dark)) .bg-\[\#2563EB\] {
+    background-color: #2563eb;
+    background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  }
+  :where(html:not(.dark)) .bg-\[\#1D4ED8\] {
+    background-color: #1d4ed8;
+    background-image: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+  }
+  :where(html:not(.dark)) .bg-\[\#FFB020\] {
+    background-color: #ffb020;
+    background-image: linear-gradient(135deg, #ffc247 0%, #ffb020 55%, #f59e0b 100%);
+  }
+
+  /* Matching gradients for hover / group-hover backgrounds so the
+     gradient doesn't hide the hover colour */
+  :where(html:not(.dark)) .hover\:bg-\[\#2563EB\]:hover,
+  :where(html:not(.dark)) .hover\:bg-blue-500:hover,
+  :where(html:not(.dark)) .hover\:bg-blue-600:hover {
+    background-color: #2563eb;
+    background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  }
+  :where(html:not(.dark)) .hover\:bg-\[\#1D4ED8\]:hover {
+    background-color: #1d4ed8;
+    background-image: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+  }
+  :where(html:not(.dark)) .hover\:bg-\[\#FFB020\]:hover {
+    background-color: #ffb020;
+    background-image: linear-gradient(135deg, #ffc247 0%, #ffb020 55%, #f59e0b 100%);
+  }
+  :where(html:not(.dark)) .group:hover .group-hover\:bg-\[\#2563EB\] {
+    background-color: #ffb020;
+    background-image: linear-gradient(135deg, #ffc247 0%, #ffb020 55%, #f59e0b 100%);
+  }
+  :where(html:not(.dark)) .group:hover .group-hover\:bg-\[\#FFB020\] {
+    background-color: #ffb020;
+    background-image: linear-gradient(135deg, #ffc247 0%, #ffb020 55%, #f59e0b 100%);
+  }
+
+  /* ── Hero adapts to light theme ───────────────────────── */
+  :where(html:not(.dark)) .hero-image {
+    filter: saturate(1.06) brightness(1.08);
+  }
+  :where(html:not(.dark)) .hero-overlay {
+    background-color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      #ffffff 0%,
+      rgb(255 255 255 / 0.96) 32%,
+      rgb(255 255 255 / 0.72) 58%,
+      rgb(255 255 255 / 0.15) 100%
+    );
+  }
+
+  /* Translucent dark panels (forms, cards, sticky bars) */
+  :where(html:not(.dark)) .bg-\[\#05070D\]\/60 {
+    background-color: #f8fafc;
+  }
+  :where(html:not(.dark)) .bg-\[\#05070D\]\/70,
+  :where(html:not(.dark)) .bg-\[\#05070D\]\/80 {
+    background-color: #ffffff;
+  }
+  :where(html:not(.dark)) .bg-\[\#05070D\]\/85,
+  :where(html:not(.dark)) .bg-\[\#05070D\]\/90,
+  :where(html:not(.dark)) .bg-\[\#0B1020\]\/85,
+  :where(html:not(.dark)) .bg-\[\#0B1020\]\/90 {
+    background-color: rgb(255 255 255 / 0.95);
+  }
+
+  /* Faint white tints used for cards, rows and skeletons */
+  :where(html:not(.dark)) .bg-white\/5 {
+    background-color: rgb(15 23 42 / 0.04);
+  }
+  :where(html:not(.dark)) .bg-white\/10 {
+    background-color: rgb(15 23 42 / 0.06);
+  }
+  :where(html:not(.dark)) .bg-white\/\[0\.02\],
+  :where(html:not(.dark)) .bg-white\/\[0\.025\],
+  :where(html:not(.dark)) .bg-white\/\[0\.03\] {
+    background-color: rgb(15 23 42 / 0.03);
+  }
+  :where(html:not(.dark)) .bg-white\/\[0\.04\],
+  :where(html:not(.dark)) .bg-white\/\[0\.05\],
+  :where(html:not(.dark)) .bg-white\/\[0\.06\] {
+    background-color: rgb(15 23 42 / 0.05);
+  }
+
+  /* ── Text ─────────────────────────────────────────────── */
+  :where(html:not(.dark)) .text-white {
+    color: #0f172a;
+  }
+  :where(html:not(.dark)) .text-slate-50,
+  :where(html:not(.dark)) .text-slate-100,
+  :where(html:not(.dark)) .text-slate-200 {
+    color: #0f172a;
+  }
+  :where(html:not(.dark)) .text-slate-300 {
+    color: #334155;
+  }
+  :where(html:not(.dark)) .text-slate-400 {
+    color: #64748b;
+  }
+  :where(html:not(.dark)) .text-blue-100 {
+    color: #334155;
+  }
+  :where(html:not(.dark)) .text-blue-300 {
+    color: #2563eb;
+  }
+  :where(html:not(.dark)) .text-amber-300 {
+    color: #b45309;
+  }
+  :where(html:not(.dark)) .text-\[\#FFB020\] {
+    color: #b45309;
+  }
+  :where(html:not(.dark)) .text-\[\#60A5FA\] {
+    color: #2563eb;
+  }
+
+  /* White text stays white on blue surfaces */
+  :where(html:not(.dark)) .bg-\[\#2563EB\] .text-white,
+  :where(html:not(.dark)) .bg-\[\#2563EB\].text-white,
+  :where(html:not(.dark)) .bg-\[\#1D4ED8\] .text-white,
+  :where(html:not(.dark)) .bg-\[\#1D4ED8\].text-white,
+  :where(html:not(.dark)) .bg-blue-500 .text-white,
+  :where(html:not(.dark)) .bg-blue-500.text-white,
+  :where(html:not(.dark)) .bg-blue-600 .text-white,
+  :where(html:not(.dark)) .bg-blue-600.text-white {
+    color: #ffffff;
+  }
+
+  /* ── Borders, rings, dividers ─────────────────────────── */
+  :where(html:not(.dark)) .border-white\/5 {
+    border-color: rgb(15 23 42 / 0.08);
+  }
+  :where(html:not(.dark)) .border-white\/10,
+  :where(html:not(.dark)) .border-white\/15,
+  :where(html:not(.dark)) .border-white\/20,
+  :where(html:not(.dark)) .border-white\/30,
+  :where(html:not(.dark)) .border-white\/\[0\.07\] {
+    border-color: rgb(15 23 42 / 0.12);
+  }
+  :where(html:not(.dark)) .border-slate-700 {
+    border-color: #cbd5e1;
+  }
+  /* Card borders are soft gray in light theme (hover accents stay colored) */
+  :where(html:not(.dark)) .border-\[\#2563EB\]\/40,
+  :where(html:not(.dark)) .border-\[\#2563EB\]\/30,
+  :where(html:not(.dark)) .border-\[\#FFB020\]\/50 {
+    border-color: #e2e8f0;
+  }
+  :where(html:not(.dark)) .ring-white\/10,
+  :where(html:not(.dark)) .ring-white\/15,
+  :where(html:not(.dark)) .ring-white\/\[0\.05\],
+  :where(html:not(.dark)) .ring-white\/\[0\.06\],
+  :where(html:not(.dark)) .ring-white\/\[0\.07\] {
+    --tw-ring-color: rgb(15 23 42 / 0.15);
+  }
+  :where(html:not(.dark)) .ring-offset-\[\#07090F\] {
+    --tw-ring-offset-color: #f6f7f9;
+  }
+  html:not(.dark) .divide-white\/5 > :not(:last-child),
+  html:not(.dark) .divide-white\/10 > :not(:last-child),
+  html:not(.dark) .divide-white\/\[0\.05\] > :not(:last-child),
+  html:not(.dark) .divide-white\/\[0\.06\] > :not(:last-child) {
+    border-color: rgb(15 23 42 / 0.08);
+  }
+
+  /* ── Hover states ─────────────────────────────────────── */
+  :where(html:not(.dark)) .hover\:bg-white\/5:hover {
+    background-color: rgb(15 23 42 / 0.04);
+  }
+  :where(html:not(.dark)) .hover\:bg-white\/10:hover {
+    background-color: rgb(15 23 42 / 0.07);
+  }
+  :where(html:not(.dark)) .hover\:bg-white\/\[0\.02\]:hover,
+  :where(html:not(.dark)) .hover\:bg-white\/\[0\.025\]:hover,
+  :where(html:not(.dark)) .hover\:bg-white\/\[0\.03\]:hover {
+    background-color: rgb(15 23 42 / 0.05);
+  }
+  :where(html:not(.dark)) .hover\:bg-white\/\[0\.05\]:hover,
+  :where(html:not(.dark)) .hover\:bg-white\/\[0\.06\]:hover {
+    background-color: rgb(15 23 42 / 0.07);
+  }
+
+  /* Default hover text goes dark — the blue/amber hovers below win */
+  :where(html:not(.dark)) .hover\:text-white:hover {
+    color: #0f172a;
+  }
+  :where(html:not(.dark)) .hover\:bg-\[\#2563EB\]:hover,
+  :where(html:not(.dark)) .hover\:bg-\[\#1D4ED8\]:hover,
+  :where(html:not(.dark)) .hover\:bg-blue-500:hover,
+  :where(html:not(.dark)) .hover\:bg-blue-600:hover {
+    color: #ffffff;
+  }
+  :where(html:not(.dark)) .hover\:bg-\[\#FFB020\]:hover {
+    color: #05070d;
+  }
+  :where(html:not(.dark)) .hover\:text-\[\#FFB020\]:hover {
+    color: #b45309;
+  }
+
+  /* Group hovers: dark text on the light card; icon tiles turn into the
+     amber box with a dark icon (like the "All Services" card) */
+  :where(html:not(.dark)) .group:hover .group-hover\:text-white {
+    color: #0f172a;
+  }
+  :where(html:not(.dark))
+    .group:hover
+    .group-hover\:bg-\[\#2563EB\].group-hover\:text-white,
+  :where(html:not(.dark))
+    .group:hover
+    .group-hover\:bg-\[\#FFB020\].group-hover\:text-\[\#05070D\] {
+    color: #05070d;
+  }
+  :where(html:not(.dark)) .group:hover .group-hover\:text-\[\#FFB020\] {
+    color: #b45309;
+  }
+  :where(html:not(.dark)) .group:hover .group-hover\:text-blue-300 {
+    color: #2563eb;
   }
 }

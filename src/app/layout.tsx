@@ -24,9 +24,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      /* The inline script below may remove "dark" before hydration
+         (saved light theme), so React must not flag the class difference. */
+      suppressHydrationWarning
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* Restore the saved theme before the first paint (dark is default) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(localStorage.getItem("theme")==="light"){document.documentElement.classList.remove("dark")}}catch(e){}',
+          }}
+        />
         {/* ConditionalNavbar reads usePathname — on dynamic routes that URL
             data only exists at runtime, so it streams in behind this boundary */}
         <Suspense fallback={null}>

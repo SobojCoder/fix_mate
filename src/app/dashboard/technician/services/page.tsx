@@ -26,7 +26,8 @@ interface IService {
   category: string;
   image: string;
   basePrice: number;
-  duration: string;
+  duration?: string;
+  estimatedDuration?: string;
   serviceMode: string;
   serviceArea: string;
   technicianEmail: string;
@@ -365,7 +366,7 @@ export default function MyServicesPage() {
 
                     {/* Duration */}
                     <td className="px-6 py-5 text-sm text-slate-300">
-                      {service.duration}
+                      {service.duration || service.estimatedDuration || "—"}
                     </td>
 
                     {/* Approval */}
