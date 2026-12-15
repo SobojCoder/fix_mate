@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { authClient } from "@/lib/auth/auth-client";
-import { checkoutVerify, createCheckoutSession } from "@/lib/action/payment";
+import { createCheckoutSession } from "@/lib/action/payment";
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 
 interface Booking {
   _id: string;
@@ -297,9 +298,8 @@ export default function MyBookingsPage() {
     }
   };
 
-  // Payment — ask our own server for a Stripe Checkout Session, then hand
-  // the browser over to Stripe. (The Express backend has no
-  // /create-checkout-session route, so it must not be called here.)
+  // Payment — ask the Express backend for a Stripe Checkout Session, then
+  // hand the browser over to Stripe.
  const handlePayment = async (booking: Booking) => {
   try {
     setPayingId(booking._id);
@@ -460,7 +460,7 @@ export default function MyBookingsPage() {
                 Your repair requests are linked to your account.
               </p>
               <Link
-                href="/login"
+                href="/sign-in"
                 className="mt-6 inline-flex rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400"
               >
                 Sign in
@@ -491,7 +491,6 @@ export default function MyBookingsPage() {
                 const needsPayment =
                   booking.status === "Completed" &&
                   booking.paymentStatus !== "paid";
-                const isPaid = booking.paymentStatus === "paid";
 
                 return (
                   <li

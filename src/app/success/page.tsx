@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import type Stripe from 'stripe'
 
 import { stripe } from '@/lib/stripe'
-import { checkoutVerify } from '@/lib/action/payment'
 
 // Per-request render: this page reads searchParams and the Stripe API
 export const instant = false
@@ -89,18 +88,8 @@ export default async function Success({ searchParams }: PageProps<'/success'>) {
   if (session.status === 'open') redirect('/')
 
   if (session.status === 'complete' && session.payment_status === 'paid') {
-    // Tell the backend to record the payment and mark the booking as paid.
-    // Stripe already confirms the money, so a backend hiccup must not blow
-    // up this page — it is reported as a notice instead.
-    let verifyError: string | null = null
-
-    try {
-      await checkoutVerify(sessionId)
-    } catch (err) {
-      console.error('Payment verification failed:', err)
-      verifyError =
-        err instanceof Error ? err.message : 'Payment verification failed'
-    }
+    // The backend records the payment and marks the booking as paid from
+    // Stripe's `checkout.session.completed` webhook — no call needed here.
 
     const amount =
       typeof session.amount_total === 'number'
@@ -133,15 +122,6 @@ export default async function Success({ searchParams }: PageProps<'/success'>) {
 
         {amount ? (
           <p className="mt-2 text-slate-300">Amount paid: {amount}</p>
-        ) : null}
-
-        {verifyError ? (
-          <p className="mt-4 rounded-xl bg-amber-400/10 px-4 py-3 text-amber-200 ring-1 ring-inset ring-amber-400/20">
-            Your payment went through, but we couldn&apos;t refresh your
-            booking just now. It will update shortly — if the{' '}
-            <span className="font-medium">Pay</span> button is still there,
-            reload the bookings page in a moment.
-          </p>
         ) : null}
       </Notice>
     )
