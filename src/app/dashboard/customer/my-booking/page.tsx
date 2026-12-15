@@ -310,6 +310,7 @@ export default function MyBookingsPage() {
     );
 
     if (result.success && result.url) {
+      toast.success("Opening secure checkout…");
       window.location.assign(result.url);
     } else {
       toast.error(result.message || "Payment failed");

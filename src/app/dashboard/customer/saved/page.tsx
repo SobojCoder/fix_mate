@@ -24,9 +24,13 @@ export default function SavedServicesPage() {
   }
 
   const handleRemove = (service: SavedService) => {
-    toggleSaved(userId, service);
-    setSaved((prev) => prev.filter((s) => s._id !== service._id));
-    toast.success("Removed from saved.");
+    try {
+      toggleSaved(userId, service);
+      setSaved((prev) => prev.filter((s) => s._id !== service._id));
+      toast.success("Removed from saved.");
+    } catch {
+      toast.error("Could not update your saved list.");
+    }
   };
 
   if (isPending) {

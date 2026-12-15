@@ -15,8 +15,10 @@ import {
   CheckCircle,
   XCircle,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface IService {
   _id: string;
@@ -42,6 +44,7 @@ export default function MyServicesPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<IService | null>(null);
 
   const email = session?.user?.email;
 
@@ -101,14 +104,8 @@ export default function MyServicesPage() {
     }
   };
 
-  // Delete Service
+  // Delete Service (confirmation happens in the dialog)
   const handleDelete = async (id: string) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this service?"
-    );
-
-    if (!confirmDelete) return;
-
     try {
       setDeletingId(id);
       setError("");
@@ -124,10 +121,14 @@ export default function MyServicesPage() {
       setServices((prev) =>
         prev.filter((service) => service._id !== id)
       );
+
+      toast.success("Service deleted.");
     } catch {
       setError("Could not delete service. Please try again.");
+      toast.error("Could not delete service.");
     } finally {
       setDeletingId(null);
+      setDeleteTarget(null);
     }
   };
 
@@ -420,7 +421,7 @@ export default function MyServicesPage() {
                           type="button"
                           title="Delete Service"
                           disabled={deletingId === service._id}
-                          onClick={() => handleDelete(service._id)}
+                          onClick={() => setDeleteTarget(service)}
                           className="grid size-9 place-items-center rounded-lg border border-red-500/20 bg-red-500/10 text-red-400 transition hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {deletingId === service._id ? (
@@ -442,6 +443,22 @@ export default function MyServicesPage() {
         )}
 
       </div>
+
+      {/* Delete confirmation */}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title="Delete this service?"
+        message={
+          deleteTarget
+            ? `"${deleteTarget.title}" will be permanently removed from your services. This can't be undone.`
+            : ""
+        }
+        confirmLabel="Delete"
+        destructive
+        loading={deletingId === deleteTarget?._id}
+        onConfirm={() => deleteTarget && handleDelete(deleteTarget._id)}
+        onCancel={() => !deletingId && setDeleteTarget(null)}
+      />
     </div>
   );
 }

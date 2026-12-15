@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
@@ -287,6 +288,7 @@ export default function TechnicianEarningsPage() {
           setError(
             "Could not load earnings. Is the server running on port 5000?"
           );
+          toast.error("Could not load earnings.");
         }
       } finally {
         if (!cancelled) {

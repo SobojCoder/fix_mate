@@ -10,6 +10,9 @@ import {
   Wrench,
   ClipboardList,
 } from "lucide-react";
+import toast from "react-hot-toast";
+
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -35,6 +38,7 @@ export default function RepairRequests() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+  const [rejectTarget, setRejectTarget] = useState<RepairRequest | null>(null);
 
   // Replace with your logged-in technician email
   const technicianEmail = "tech1@gmail.com";
@@ -90,10 +94,15 @@ export default function RepairRequests() {
           request._id === id ? { ...request, status: newStatus } : request,
         ),
       );
+
+      toast.success(`Request marked as ${newStatus}.`);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Something went wrong");
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
     } finally {
       setUpdatingId(null);
+      setRejectTarget(null);
     }
   };
 
@@ -288,9 +297,17 @@ export default function RepairRequests() {
                   <select
                     value={request.status}
                     disabled={updatingId === request._id}
-                    onChange={(e) =>
-                      handleStatusChange(request._id, e.target.value)
-                    }
+                    onChange={(e) => {
+                      const next = e.target.value;
+
+                      // Rejecting a request asks for confirmation first
+                      if (next === "Rejected") {
+                        setRejectTarget(request);
+                        return;
+                      }
+
+                      handleStatusChange(request._id, next);
+                    }}
                     className="bg-[#05070D] border border-gray-700 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500 disabled:opacity-50"
                   >
                     <option value="Requested">Requested</option>
@@ -350,6 +367,24 @@ export default function RepairRequests() {
           ))}
         </div>
       )}
+
+      {/* Reject confirmation */}
+      <ConfirmDialog
+        open={!!rejectTarget}
+        title="Reject this request?"
+        message={
+          rejectTarget
+            ? `${rejectTarget.customerName || "The customer"}'s request for "${rejectTarget.serviceTitle}" will be marked as Rejected. They will be able to book again.`
+            : ""
+        }
+        confirmLabel="Reject request"
+        destructive
+        loading={updatingId === rejectTarget?._id}
+        onConfirm={() =>
+          rejectTarget && handleStatusChange(rejectTarget._id, "Rejected")
+        }
+        onCancel={() => !updatingId && setRejectTarget(null)}
+      />
     </div>
   );
 }

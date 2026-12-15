@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import toast from "react-hot-toast";
 
 type ApprovalStatus = "pending" | "approved" | "rejected";
 
@@ -111,8 +112,15 @@ export default function AdminServicesPage() {
             )
           : previous.filter((service) => service._id !== id)
       );
+
+      toast.success(
+        newStatus === "approved"
+          ? "Service approved."
+          : "Service rejected."
+      );
     } catch {
       setError("Could not update the service. Please try again.");
+      toast.error("Could not update the service.");
     } finally {
       setUpdatingId("");
     }
