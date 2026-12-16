@@ -77,6 +77,26 @@ export default function SignIn() {
     }
   };
 
+  const handleSignInWithGoogle = async () => {
+    try {
+      const { data, error } = await authClient.signIn.social({
+        provider: "google",
+      });
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
+  const handleSignInWithGithub = async () => {
+    try {
+      const { data, error } = await authClient.signIn.social({
+        provider: "github",
+      });
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
   return (
     <section className="relative min-h-screen overflow-hidden bg-[#05070D] px-5 py-10 text-white md:px-10">
       {/* Decorative glow orbs */}
@@ -299,6 +319,7 @@ export default function SignIn() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                onClick={handleSignInWithGoogle}
                 className="flex items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold transition hover:border-[#2563EB]/60 hover:bg-[#2563EB]/10"
               >
                 <span className="text-base font-bold text-[#4285F4]">G</span>
@@ -306,6 +327,7 @@ export default function SignIn() {
               </button>
               <button
                 type="button"
+                onClick={handleSignInWithGithub}
                 className="flex items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold transition hover:border-[#FFB020]/60 hover:bg-[#FFB020]/10"
               >
                 <FaGithub size={17} />

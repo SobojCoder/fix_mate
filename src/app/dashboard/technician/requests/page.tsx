@@ -13,6 +13,9 @@ import {
 import toast from "react-hot-toast";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { authClient } from "@/lib/auth/auth-client";
+import { fetchTechnicianRequests } from "@/fetch/bookings";
+import { getTokenFromClient } from "@/fetch/getTokenFromClient";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -41,41 +44,46 @@ export default function RepairRequests() {
   const [rejectTarget, setRejectTarget] = useState<RepairRequest | null>(null);
 
   // Replace with your logged-in technician email
-  const technicianEmail = "tech1@gmail.com";
+  const { data: session, isPending } = authClient.useSession();
 
-  useEffect(() => {
-    const fetchRequests = async () => {
-      try {
-        setLoading(true);
+const technicianEmail = session?.user?.email;
 
-        const res = await fetch(
-          `${API_URL}/repair-requests?technicianEmail=${encodeURIComponent(technicianEmail)}`,
-        );
+useEffect(() => {
+  if (isPending || !technicianEmail) return;
 
-        if (!res.ok) {
-          throw new Error("Failed to load repair requests");
-        }
+  const fetchRequests = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-        const data = await res.json();
-        setRequests(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong");
-      } finally {
-        setLoading(false);
-      }
-    };
+      const data = await fetchTechnicianRequests(technicianEmail);
+      setRequests(data);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchRequests();
-  }, []);
+  fetchRequests();
+}, [technicianEmail, isPending]);
 
   const handleStatusChange = async (id: string, newStatus: string) => {
     try {
       setUpdatingId(id);
-
+      const token  = await getTokenFromClient();
+      if(!token){
+        throw new Error("No session found");
+      }
       const res = await fetch(`${API_URL}/repair-requests/${id}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          "authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
           status: newStatus,

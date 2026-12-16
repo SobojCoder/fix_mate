@@ -1,4 +1,5 @@
 import { API_BASE_URL, API_URL } from "@/api/config";
+import { authHeaders } from "@/fetch/auth";
 import type {
   AdminService,
   AdminServiceRow,
@@ -73,7 +74,8 @@ export async function fetchTechnicianServicesOverview(
   email: string
 ): Promise<TechnicianServiceSummary[]> {
   const res = await fetch(
-    `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`
+    `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`,
+    { headers: await authHeaders() }
   );
 
   if (!res.ok) throw new Error();
@@ -86,7 +88,8 @@ export async function fetchTechnicianServices(
   email: string
 ): Promise<TechnicianService[]> {
   const res = await fetch(
-    `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`
+    `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`,
+    { headers: await authHeaders() }
   );
 
   if (!res.ok) {
@@ -99,6 +102,7 @@ export async function fetchTechnicianServices(
 export async function deleteService(id: string): Promise<void> {
   const res = await fetch(`${API_URL}/services/${id}`, {
     method: "DELETE",
+    headers: await authHeaders(),
   });
 
   if (!res.ok) {
@@ -127,6 +131,7 @@ export async function createService(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(await authHeaders()),
     },
     body: JSON.stringify(service),
   });
@@ -149,6 +154,7 @@ export async function updateService(
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
+      ...(await authHeaders()),
     },
     body: JSON.stringify(updated),
   });
@@ -164,7 +170,9 @@ export async function updateService(
 
 /* Admin dashboard overview */
 export async function fetchAdminOverviewServices(): Promise<AdminServiceRow[]> {
-  const res = await fetch(`${API_URL}/admin/services?status=all`);
+  const res = await fetch(`${API_URL}/admin/services?status=all`, {
+    headers: await authHeaders(),
+  });
 
   if (!res.ok) throw new Error();
 
@@ -176,7 +184,9 @@ export async function fetchAdminOverviewServices(): Promise<AdminServiceRow[]> {
 export async function fetchAdminServices(
   status: string
 ): Promise<AdminService[]> {
-  const res = await fetch(`${API_URL}/admin/services?status=${status}`);
+  const res = await fetch(`${API_URL}/admin/services?status=${status}`, {
+    headers: await authHeaders(),
+  });
 
   if (!res.ok) throw new Error("Failed to load services");
 
@@ -190,7 +200,10 @@ export async function updateAdminServiceStatus(
 ): Promise<void> {
   const res = await fetch(`${API_URL}/admin/services/${id}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(await authHeaders()),
+    },
     body: JSON.stringify({ approvalStatus }),
   });
 

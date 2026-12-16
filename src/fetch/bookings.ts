@@ -1,5 +1,5 @@
 import { API_BASE_URL, API_URL } from "@/api/config";
-import { authFetch } from "@/lib/core/server";
+import { auth } from "@/lib/auth/auth";
 import type {
   AdminBooking,
   Booking,
@@ -8,15 +8,23 @@ import type {
   RepairRequest,
   RepairRequestSummary,
 } from "@/types/booking";
+import { getTokenFromClient } from "./getTokenFromClient";
+import { authHeaders } from "./auth";
 
 /* Public booking form (/services/[id]) */
 export async function createRepairRequest(
   payload: CreateBookingPayload
 ): Promise<unknown> {
+  const token = await getTokenFromClient();
+  if (!token) {
+    throw new Error("No session found");
+  }
+
   const res = await fetch(`${API_BASE_URL}/repair-requests`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "authorization": `Bearer ${token}`,
     },
     body: JSON.stringify(payload),
   });
@@ -34,8 +42,19 @@ export async function createRepairRequest(
 export async function fetchCustomerBookings(
   email: string
 ): Promise<Booking[]> {
+  const token = await getTokenFromClient()
+  if(!token){
+
+    throw new Error("No session found");
+  }
+  console.log("JWT Token:", token); 
   const res = await fetch(
-    `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`
+    `${API_URL}/bookings?customerEmail=${encodeURIComponent(email)}`,{
+      headers: {
+        "Content-Type": "application/json",
+        "authorization": `Bearer ${token}`,
+      },
+    }
   );
 
   if (!res.ok) throw new Error();
@@ -48,8 +67,19 @@ export async function fetchCustomerBookings(
 export async function fetchMyBookings(
   email: string
 ): Promise<BookingDetail[]> {
+   const token = await getTokenFromClient()
+  if(!token){
+
+    throw new Error("No session found");
+  }
+  console.log("JWT Token:", token); 
   const res = await fetch(
-    `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`
+    `${API_URL}/bookings?customerEmail=${encodeURIComponent(email)}`,{
+      headers: {
+        "Content-Type": "application/json",
+        "authorization": `Bearer ${token}`,
+      },
+    }
   );
 
   if (!res.ok) {
@@ -68,6 +98,7 @@ export async function deleteBooking(
     `${API_URL}/repair-requests/${id}?email=${encodeURIComponent(email)}`,
     {
       method: "DELETE",
+      headers: await authHeaders()
     }
   );
 
@@ -82,8 +113,19 @@ export async function deleteBooking(
 export async function fetchTechnicianRequestsOverview(
   email: string
 ): Promise<RepairRequestSummary[]> {
+  const token = await getTokenFromClient()
+  if(!token){
+
+    throw new Error("No session found");
+  }
+
   const res = await fetch(
-    `${API_URL}/repair-requests?technicianEmail=${encodeURIComponent(email)}`
+    `${API_URL}/repair-requests?technicianEmail=${encodeURIComponent(email)}`,{
+      headers: {
+        "Content-Type": "application/json",
+        "authorization": `Bearer ${token}`,
+      },
+    }
   );
 
   if (!res.ok) throw new Error();
@@ -95,9 +137,22 @@ export async function fetchTechnicianRequestsOverview(
 export async function fetchTechnicianRequests(
   email: string
 ): Promise<RepairRequest[]> {
-  const api= `${API_BASE_URL}/repair-requests?technicianEmail=${encodeURIComponent(email)}`;
-  
-  const res = await authFetch(api);
+
+  const token = await getTokenFromClient()
+  if(!token){
+
+    throw new Error("No session found");
+  }
+  console.log("JWT Token:", token); // Log the token for debugging
+
+  const res = await fetch(
+    `${API_BASE_URL}/repair-requests?technicianEmail=${encodeURIComponent(email)}`,{
+      headers: {
+        "Content-Type": "application/json",
+        "authorization": `Bearer ${token}`,
+      },
+    }
+  );
 
   if (!res.ok) {
     throw new Error("Failed to load repair requests");
@@ -114,6 +169,7 @@ export async function updateRepairRequestStatus(
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
+      ... (await authHeaders())
     },
     body: JSON.stringify({ status }),
   });
@@ -132,7 +188,12 @@ export async function fetchAdminBookings(
   status: string
 ): Promise<AdminBooking[]> {
   const res = await fetch(
-    `${API_URL}/admin/bookings?status=${encodeURIComponent(status)}`
+    `${API_URL}/admin/bookings?status=${encodeURIComponent(status)}`,{
+      headers: {
+        "Content-Type": "application/json",
+        ...(await authHeaders()),
+      },
+    }
   );
 
   if (!res.ok) throw new Error("Failed to load bookings");

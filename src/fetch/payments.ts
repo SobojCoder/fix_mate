@@ -1,4 +1,5 @@
 import { API_URL } from "@/api/config";
+import { authHeaders } from "@/fetch/auth";
 import type { Payment } from "@/types/payment";
 
 // Create checkout session
@@ -12,6 +13,7 @@ export const createCheckoutSession = async (
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(await authHeaders()),
       },
       body: JSON.stringify({
         bookingId,
@@ -26,6 +28,7 @@ export const createCheckoutSession = async (
 export async function fetchPayments(): Promise<Payment[]> {
   const res = await fetch(`${API_URL}/payments`, {
     credentials: "include",
+    headers: await authHeaders(),
   });
 
   if (!res.ok) {

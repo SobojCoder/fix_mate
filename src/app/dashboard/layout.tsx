@@ -49,7 +49,6 @@ const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {
     { label: "My Bookings", href: "/dashboard/customer/my-booking", icon: ClipboardList },
     { label: "Saved Services", href: "/dashboard/customer/saved", icon: Heart },
     { label: "Payments", href: "/dashboard/customer/payments", icon: CreditCard },
-    { label: "Settings", href: "/dashboard/customer/settings", icon: Settings },
   ],
   technician: [
     { label: "Overview", href: "/dashboard/technician", icon: LayoutGrid },
@@ -57,13 +56,10 @@ const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {
     { label: "add-service", href: "/dashboard/technician/services/new", icon: PlusCircle },
     { label: "My Services", href: "/dashboard/technician/services", icon: Wrench },
     { label: "Earnings", href: "/dashboard/technician/earnings", icon: Wallet },
-    { label: "Reviews", href: "/dashboard/technician/reviews", icon: Star },
-    { label: "Settings", href: "/dashboard/technician/settings", icon: Settings },
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutGrid },
-    { label: "Users", href: "/dashboard/admin/users", icon: Users },
-    { label: "Technicians", href: "/dashboard/admin/technicians", icon: UserCheck },
+    { label: "Users", href: "/dashboard/admin/technicians", icon: Users },
     {
       label: "Services",
       href: "/dashboard/admin/services",
@@ -71,7 +67,7 @@ const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {
     },
     { label: "Booking", href: "/dashboard/admin/booking", icon: CalendarCheck },
     { label: "Transactions", href: "/dashboard/admin/transactions", icon: ArrowLeftRight },
-    { label: "Settings", href: "/dashboard/settings", icon: Settings },
+    
   ],
 };
 
