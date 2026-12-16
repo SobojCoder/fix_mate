@@ -1,15 +1,8 @@
 /* Saved services — stored in localStorage, one list per user */
 
-export interface SavedService {
-  _id: string;
-  title: string;
-  category: string;
-  image: string;
-  basePrice: number;
-  technicianName: string;
-  serviceArea: string;
-  serviceMode: string;
-}
+import type { SavedService } from "@/types/service";
+
+export type { SavedService };
 
 const storageKey = (userId?: string | null) =>
   `fixmate:saved-services:${userId || "guest"}`;

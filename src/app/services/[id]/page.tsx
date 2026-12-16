@@ -11,33 +11,7 @@ import {
 
 import SaveService from "@/components/services/SaveService";
 import BookingForm from "@/components/services/BookingForm";
-
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-async function getService(id: string) {
-  try {
-    const res = await fetch(`${API_URL}/services/${id}`, {
-      cache: "no-store",
-    });
-
-    if (!res.ok) return null;
-
-    const data = await res.json();
-
-    // Only approved and available services
-    if (
-      data.approvalStatus !== "approved" ||
-      data.isAvailable !== true
-    ) {
-      return null;
-    }
-
-    return data;
-  } catch (error) {
-    console.error("Service fetch error:", error);
-    return null;
-  }
-}
+import { fetchServiceDetails } from "@/fetch/services";
 
 // Fresh service data on every request (params + no-store fetch),
 // so the route renders per-request instead of prerendering
@@ -50,7 +24,7 @@ export default async function ServiceDetails({
 }) {
   const { id } = await params;
 
-  const service = await getService(id);
+  const service = await fetchServiceDetails(id);
 
   if (!service) {
     notFound();

@@ -16,6 +16,8 @@ import {
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
+import { createService } from "@/fetch/services";
+import { uploadImage } from "@/fetch/upload";
 
 /* Service categories */
 const categories = [
@@ -37,9 +39,6 @@ const fieldBox =
 
 const fieldLabel =
   "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 
 export default function NewServicePage() {
   const router = useRouter();
@@ -92,19 +91,9 @@ export default function NewServicePage() {
     setImagePreview("");
 
     try {
-      const body = new FormData();
+      const { ok, data: payload } = await uploadImage(file);
 
-      body.append("image", file);
-
-      // Send image to Next.js API
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body,
-      });
-
-      const payload = await res.json();
-
-      if (!res.ok || !payload.url) {
+      if (!ok || !payload.url) {
         throw new Error(
           payload.error || "Image upload failed."
         );
@@ -211,21 +200,7 @@ export default function NewServicePage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${API_BASE}/services`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(service),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => null);
-
-        throw new Error(
-          errorData?.message || "Could not save the service."
-        );
-      }
+      await createService(service);
 
       toast.success("Service submitted for approval.");
 

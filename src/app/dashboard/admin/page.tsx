@@ -15,28 +15,9 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth/auth-client";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-type ServiceRow = {
-  _id: string;
-  title: string;
-  category: string;
-  basePrice: number;
-  technicianName: string;
-  approvalStatus: "pending" | "approved" | "rejected";
-};
-
-type UserRow = {
-  id: string;
-  name: string;
-  email: string;
-  image?: string | null;
-  accountType?: string | null;
-  role?: string | null;
-  createdAt: string | Date;
-};
+import { fetchAdminOverviewServices } from "@/fetch/services";
+import type { UserRow } from "@/types/user";
+import type { AdminServiceRow } from "@/types/service";
 
 /* Stat card — same shape as the customer overview */
 function StatCard({
@@ -98,7 +79,7 @@ export default function AdminOverview() {
   const { data: session, isPending } = authClient.useSession();
   const currentUserId = session?.user.id;
 
-  const [services, setServices] = useState<ServiceRow[]>([]);
+  const [services, setServices] = useState<AdminServiceRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [userTotal, setUserTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -117,10 +98,7 @@ export default function AdminOverview() {
       /* Both sources are loaded in parallel and applied separately, so one
          failing request still leaves the rest of the overview on screen. */
       const [servicesResult, usersResult] = await Promise.allSettled([
-        fetch(`${API_URL}/admin/services?status=all`).then((res) => {
-          if (!res.ok) throw new Error();
-          return res.json();
-        }),
+        fetchAdminOverviewServices(),
         authClient.admin
           .listUsers({
             query: {
@@ -140,7 +118,7 @@ export default function AdminOverview() {
       let failed = false;
 
       if (servicesResult.status === "fulfilled") {
-        const list: ServiceRow[] = servicesResult.value;
+        const list = servicesResult.value;
         setServices(Array.isArray(list) ? list : []);
       } else {
         failed = true;

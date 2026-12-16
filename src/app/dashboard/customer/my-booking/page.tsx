@@ -4,24 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { authClient } from "@/lib/auth/auth-client";
-import { createCheckoutSession } from "@/lib/action/payment";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-interface Booking {
-  _id: string;
-  serviceTitle: string;
-  technicianEmail: string;
-  customerEmail: string;
-  address: string;
-  preferredDate: string;
-  problem: string;
-  status: string;
-  paymentStatus?: string;
-  finalAmount?: number;
-  createdAt?: string;
-}
+import {
+  deleteBooking,
+  fetchMyBookings,
+} from "@/fetch/bookings";
+import { createCheckoutSession } from "@/fetch/payments";
+import type { BookingDetail } from "@/types/booking";
 
 const FILTERS = [
   "All",
@@ -202,12 +190,12 @@ export default function MyBookingsPage() {
 
   const email = session?.user?.email;
 
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookings, setBookings] = useState<BookingDetail[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [payingId, setPayingId] = useState<string | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<BookingDetail | null>(null);
 
   // Load customer bookings
   useEffect(() => {
@@ -217,15 +205,7 @@ export default function MyBookingsPage() {
 
     const getBookings = async () => {
       try {
-        const res = await fetch(
-          `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`,
-        );
-
-        if (!res.ok) {
-          throw new Error("Failed to load bookings");
-        }
-
-        const data = await res.json();
+        const data = await fetchMyBookings(email);
 
         if (!ignore) {
           setBookings(Array.isArray(data) ? data : []);
@@ -269,18 +249,7 @@ export default function MyBookingsPage() {
     setDeletingId(id);
 
     try {
-      const res = await fetch(
-        `${API_URL}/repair-requests/${id}?email=${encodeURIComponent(email)}`,
-        {
-          method: "DELETE",
-        },
-      );
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Could not cancel booking");
-      }
+      await deleteBooking(id, email);
 
       setBookings((previous) =>
         previous.filter((booking) => booking._id !== id),
@@ -300,7 +269,7 @@ export default function MyBookingsPage() {
 
   // Payment — ask the Express backend for a Stripe Checkout Session, then
   // hand the browser over to Stripe.
- const handlePayment = async (booking: Booking) => {
+ const handlePayment = async (booking: BookingDetail) => {
   try {
     setPayingId(booking._id);
 
@@ -579,7 +548,7 @@ export default function MyBookingsPage() {
                         <button
                           onClick={() => setCancelTarget(booking)}
                           disabled={booking.status === "In Progress"}
-                          className="rounded-xl px-4 py-2 text-sm font-medium text-rose-300 ring-1 ring-inset ring-rose-400/20"
+                          className="rounded-xl px-4 py-2 text-sm font-medium text-rose-300 ring-1  transition hover:bg-rose-400 hover:text-white cursor-pointer ring-inset ring-rose-400/20"
                         >
                           Cancel booking
                         </button>
@@ -630,7 +599,7 @@ export default function MyBookingsPage() {
               <button
                 onClick={handleCancel}
                 disabled={!!deletingId}
-                className="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-400 disabled:opacity-50"
+                className="rounded-xl bg-rose-500 px-4 py-2 text-sm cursor-pointer font-semibold text-white transition hover:bg-rose-400 disabled:opacity-50"
               >
                 {deletingId ? "Cancelling..." : "Cancel booking"}
               </button>

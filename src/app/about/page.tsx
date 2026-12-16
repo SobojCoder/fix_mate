@@ -15,8 +15,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import Navbar from "@/components/navbar";
-import repairImage from "@/../public/images/repair-hero.jpg";
+import repairImage from "@/../public/images/about.png";
 
 
 
@@ -59,7 +58,6 @@ const values = [
 export default function AboutPage() {
   return (
     <div className="bg-[#05070D] text-white">
-      <Navbar />
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden px-6 pb-16 pt-20 md:px-12">

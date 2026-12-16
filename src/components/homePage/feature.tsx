@@ -5,33 +5,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Wrench, UserRound, Tag } from "lucide-react";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-interface Service {
-  _id: string;
-  title: string;
-  category: string;
-  serviceMode: string;
-  basePrice: number;
-  technicianName: string;
-  image: string;
-}
+import { fetchFeaturedServices } from "@/fetch/services";
+import type { FeaturedService } from "@/types/service";
 
 export default function FeaturedServices() {
-  const [services, setServices] = useState<Service[]>([]);
+  const [services, setServices] = useState<FeaturedService[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const response = await fetch(`${API_URL}/featured-services`);
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch services");
-        }
-
-        const data = await response.json();
+        const data = await fetchFeaturedServices();
         setServices(data);
       } catch (error) {
         console.error(error);

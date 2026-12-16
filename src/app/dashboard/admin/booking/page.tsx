@@ -1,23 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-type Booking = {
-  _id: string;
-  serviceTitle: string;
-  customerName?: string;
-  customerEmail?: string;
-  technicianEmail?: string;
-  technicianName?: string | null;
-  preferredDate?: string;
-  status?: string;
-  paymentStatus?: string;
-  amount?: number | null;
-  createdAt?: string;
-};
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import { fetchAdminBookings } from "@/fetch/bookings";
+import type { AdminBooking } from "@/types/booking";
 
 /* Status filter — "all" shows every booking on the platform */
 const STATUS_OPTIONS = [
@@ -50,7 +35,7 @@ const paymentStyle = (payment: string) =>
     : "border-slate-500/30 bg-slate-500/10 text-slate-400";
 
 export default function AdminBookingsPage() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,13 +49,7 @@ export default function AdminBookingsPage() {
       setError("");
 
       try {
-        const res = await fetch(
-          `${API_URL}/admin/bookings?status=${encodeURIComponent(status)}`
-        );
-
-        if (!res.ok) throw new Error("Failed to load bookings");
-
-        const data: Booking[] = await res.json();
+        const data = await fetchAdminBookings(status);
 
         if (!cancelled) setBookings(Array.isArray(data) ? data : []);
       } catch {
@@ -92,7 +71,7 @@ export default function AdminBookingsPage() {
   }, [status]);
 
   /* Booking date falls back to the day it was created */
-  const bookingDate = (booking: Booking) =>
+  const bookingDate = (booking: AdminBooking) =>
     booking.preferredDate ||
     (booking.createdAt ? new Date(booking.createdAt).toLocaleDateString() : "—");
 

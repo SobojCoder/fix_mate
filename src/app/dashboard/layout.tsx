@@ -26,33 +26,21 @@ import {
   Wallet,
   Wrench,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
 import { useThemeDark, applyTheme } from "@/lib/theme";
 import { MdOutlineDashboard } from "react-icons/md";
+import type {
+  DashboardRole,
+  MenuItem,
+  SessionUser,
+} from "@/types/user";
 
 /* ══════════════════════════════════════════════
    Menu configuration
    ══════════════════════════════════════════════ */
-
-type DashboardRole = "customer" | "technician" | "admin";
-
-type MenuItem = {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-type SessionUser = {
-  name?: string;
-  email?: string;
-  image?: string | null;
-  accountType?: string;
-  role?: string;
-};
 
 /* One menu item shape: { label, href, icon } — grouped per accountType */
 const menuItemsByRole: Record<DashboardRole, MenuItem[]> = {

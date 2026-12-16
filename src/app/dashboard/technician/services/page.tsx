@@ -19,33 +19,20 @@ import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
 import ConfirmDialog from "@/components/ConfirmDialog";
-
-interface IService {
-  _id: string;
-  title: string;
-  category: string;
-  image: string;
-  basePrice: number;
-  duration?: string;
-  estimatedDuration?: string;
-  serviceMode: string;
-  serviceArea: string;
-  technicianEmail: string;
-  approvalStatus: "pending" | "approved" | "rejected";
-  isAvailable: boolean;
-}
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import {
+  deleteService,
+  fetchTechnicianServices,
+} from "@/fetch/services";
+import type { TechnicianService } from "@/types/service";
 
 export default function MyServicesPage() {
   const { data: session, isPending } = authClient.useSession();
 
-  const [services, setServices] = useState<IService[]>([]);
+  const [services, setServices] = useState<TechnicianService[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<IService | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TechnicianService | null>(null);
 
   const email = session?.user?.email;
 
@@ -60,15 +47,7 @@ export default function MyServicesPage() {
         setLoading(true);
         setError("");
 
-        const res = await fetch(
-          `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`
-        );
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch services");
-        }
-
-        const data = await res.json();
+        const data = await fetchTechnicianServices(email);
 
         if (!ignore) {
           setServices(data);
@@ -111,13 +90,7 @@ export default function MyServicesPage() {
       setDeletingId(id);
       setError("");
 
-      const res = await fetch(`${API_URL}/services/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to delete service");
-      }
+      await deleteService(id);
 
       setServices((prev) =>
         prev.filter((service) => service._id !== id)

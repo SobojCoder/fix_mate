@@ -7,23 +7,19 @@ import { X } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
-
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-interface BookingFormProps {
-  serviceId: string;
-  serviceTitle: string;
-  technicianEmail: string;
-  finalAmount: number
-}
+import { createRepairRequest } from "@/fetch/bookings";
+import type { BookingFormProps } from "@/types/booking";
 
 export default function BookingForm({
   serviceId,
   serviceTitle,
   technicianEmail,
-  finalAmount
+  finalAmount,
 }: BookingFormProps) {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+
+  // Only customer can book services
+  const isCustomer = session?.user?.accountType ==="Customer";
 
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,33 +45,26 @@ export default function BookingForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    // Prevent non-customers from submitting bookings
+    if (!isCustomer) {
+      toast.error("Only customers can book services.");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
     setError("");
 
     try {
-      const res = await fetch(`${API_URL}/repair-requests`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          serviceId,
-          serviceTitle,
-          technicianEmail,
-          finalAmount,
-          /* So the booking shows up in the customer's My Bookings list */
-          customerName: session?.user?.name,
-          customerEmail: session?.user?.email,
-          ...formData,
-        }),
+      await createRepairRequest({
+        serviceId,
+        serviceTitle,
+        technicianEmail,
+        finalAmount,
+        customerName: session?.user?.name,
+        customerEmail: session?.user?.email,
+        ...formData,
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Booking failed");
-      }
 
       setMessage("Booking request submitted successfully!");
       toast.success("Booking request submitted!");
@@ -86,12 +75,16 @@ export default function BookingForm({
         preferredDate: "",
         problem: "",
       });
+
+      // Close modal after successful booking
+      setIsOpen(false);
+
     } catch (err) {
-      const message =
+      const errorMessage =
         err instanceof Error ? err.message : "Something went wrong";
 
-      setError(message);
-      toast.error(message);
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -102,18 +95,39 @@ export default function BookingForm({
       {/* Book Button */}
       <button
         type="button"
+        disabled={isPending || !isCustomer}
         onClick={() => {
+          if (!isCustomer) return;
+
           setMessage("");
           setError("");
           setIsOpen(true);
         }}
-        className="w-full bg-blue-600 hover:bg-blue-700 transition rounded-xl py-3 mt-7 font-semibold"
+        className={`w-full transition rounded-xl py-3 mt-7 font-semibold ${
+          isPending || !isCustomer
+            ? "bg-gray-700 text-gray-400 cursor-not-allowed"
+            : "bg-blue-600 hover:bg-blue-700 text-white"
+        }`}
       >
-        Book This Service
+        {isPending
+          ? "Checking Account..."
+          : !session
+            ? "Login to Book"
+            : !isCustomer
+              ? "Customer Only"
+              : "Book This Service"}
       </button>
 
-      {/* Booking Modal */}
+      {/* Access Restriction Message */}
+      {!isPending && !isCustomer && (
+        <p className="text-yellow-500 text-xs text-center mt-3">
+          Only customers can book this service.
+        </p>
+      )}
+
+      {/* Booking Modal - Customer Only */}
       {isOpen &&
+        isCustomer &&
         typeof document !== "undefined" &&
         createPortal(
           <div
@@ -145,8 +159,9 @@ export default function BookingForm({
                 </button>
               </div>
 
-              {/* Form */}
+              {/* Booking Form */}
               <form onSubmit={handleSubmit} className="space-y-5">
+
                 {/* Phone */}
                 <div>
                   <label className="block text-sm mb-2">
@@ -233,7 +248,7 @@ export default function BookingForm({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl py-3 font-semibold transition"
+                  className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl py-3 font-semibold transition"
                 >
                   {loading ? "Submitting..." : "Confirm Booking"}
                 </button>

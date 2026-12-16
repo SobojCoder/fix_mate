@@ -3,35 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import SaveService from "@/components/services/SaveService";
-
-interface IService {
-  _id: string;
-  title: string;
-  category: string;
-  image: string;
-  serviceMode: "Home Visit" | "Shop Drop-off";
-  serviceArea: string;
-  basePrice: number;
-  technicianName: string;
-  estimatedDuration: string;
-}
-
-interface ServicesResponse {
-  success: boolean;
-  data: IService[];
-}
-
-interface ServicesPageProps {
-  searchParams: Promise<{
-    search?: string;
-    category?: string;
-    mode?: string;
-    sort?: string;
-  }>;
-}
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import { fetchServices } from "@/fetch/services";
+import type { IService, ServicesPageProps } from "@/types/service";
 
 // Fresh filtered results on every request (searchParams + no-store fetch),
 // so the route renders per-request instead of prerendering
@@ -59,16 +32,7 @@ export default async function ServicesPage({
   let hasError = false;
 
   try {
-    const response = await fetch(
-      `${API_URL}/services?${query.toString()}`,
-      { cache: "no-store" }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch services");
-    }
-
-    const result: ServicesResponse = await response.json();
+    const result = await fetchServices(query);
     serviceList = result.data || [];
   } catch (error) {
     console.error("Services page error:", error);

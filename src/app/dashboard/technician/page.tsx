@@ -15,26 +15,14 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth/auth-client";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-interface RepairRequest {
-  _id: string;
-  serviceTitle: string;
-  customerName: string;
-  customerEmail: string;
-  preferredDate: string;
-  status: string;
-  createdAt: string;
-}
-
-interface Service {
-  _id: string;
-  title: string;
-  approvalStatus: "pending" | "approved" | "rejected";
-  isAvailable: boolean;
-}
+import {
+  fetchTechnicianRequestsOverview,
+} from "@/fetch/bookings";
+import {
+  fetchTechnicianServicesOverview,
+} from "@/fetch/services";
+import type { RepairRequestSummary } from "@/types/booking";
+import type { TechnicianServiceSummary } from "@/types/service";
 
 /* Themed status badges — amber/blue for the two primary states,
    semantic colors for the rest (same scale as the requests page) */
@@ -106,8 +94,8 @@ export default function TechnicianOverview() {
   const user = session?.user;
   const email = user?.email;
 
-  const [requests, setRequests] = useState<RepairRequest[]>([]);
-  const [services, setServices] = useState<Service[]>([]);
+  const [requests, setRequests] = useState<RepairRequestSummary[]>([]);
+  const [services, setServices] = useState<TechnicianServiceSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -122,20 +110,9 @@ export default function TechnicianOverview() {
         setLoading(true);
         setError("");
 
-        const [reqRes, svcRes] = await Promise.all([
-          fetch(
-            `${API_URL}/repair-requests?technicianEmail=${encodeURIComponent(email)}`
-          ),
-          fetch(
-            `${API_URL}/services?technicianEmail=${encodeURIComponent(email)}`
-          ),
-        ]);
-
-        if (!reqRes.ok || !svcRes.ok) throw new Error();
-
         const [reqData, svcData] = await Promise.all([
-          reqRes.json(),
-          svcRes.json(),
+          fetchTechnicianRequestsOverview(email),
+          fetchTechnicianServicesOverview(email),
         ]);
 
         if (!ignore) {

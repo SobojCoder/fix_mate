@@ -20,14 +20,8 @@ import toast from "react-hot-toast";
 import Navbar from "@/components/navbar";
 import { authClient } from "@/lib/auth/auth-client";
 import { FaArrowLeft } from "react-icons/fa";
-
-type FormState = {
-  name: string;
-  image: string;
-  phone: string;
-  area: string;
-  bio: string;
-};
+import { uploadImage } from "@/fetch/upload";
+import type { ProfileFormState } from "@/types/user";
 
 const fieldBox =
   "w-full rounded-2xl border border-white/10 bg-[#05070D]/80 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-[#2563EB] focus:shadow-[0_0_0_3px_rgba(37,99,235,0.25)]";
@@ -45,7 +39,7 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [form, setForm] = useState<FormState>({
+  const [form, setForm] = useState<ProfileFormState>({
     name: "",
     image: "",
     phone: "",
@@ -85,18 +79,9 @@ const handlePickImage = async (
   setUploading(true);
 
   try {
-    const body = new FormData();
-    body.append("image", file);
+    const { ok, data: payload } = await uploadImage(file);
 
-    // Upload image to ImgBB through Next.js API
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body,
-    });
-
-    const payload = await res.json();
-
-    if (!res.ok || !payload.url) {
+    if (!ok || !payload.url) {
       toast.error(payload.error || "Upload failed.");
       return;
     }

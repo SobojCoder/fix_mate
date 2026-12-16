@@ -11,7 +11,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import technician from "@/../public/images/repair-hero.jpg";
+import technician from "@/../public/images/about.png";
 
 const features = [
   {

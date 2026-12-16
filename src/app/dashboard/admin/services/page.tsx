@@ -4,25 +4,11 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-
-type ApprovalStatus = "pending" | "approved" | "rejected";
-
-type IService = {
-  _id: string;
-  title: string;
-  category: string;
-  image: string;
-  basePrice: number;
-  duration?: string;
-  estimatedDuration?: string;
-  serviceMode: string;
-  technicianName: string;
-  technicianEmail: string;
-  approvalStatus: ApprovalStatus;
-};
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import {
+  fetchAdminServices,
+  updateAdminServiceStatus,
+} from "@/fetch/services";
+import type { AdminService, ApprovalStatus } from "@/types/service";
 
 /* Filter options — "pending" is the default so new services are seen first. */
 const FILTERS: { value: string; label: string }[] = [
@@ -39,7 +25,7 @@ const statusBadge = (status: ApprovalStatus) => {
 };
 
 export default function AdminServicesPage() {
-  const [services, setServices] = useState<IService[]>([]);
+  const [services, setServices] = useState<AdminService[]>([]);
   const [status, setStatus] = useState("pending");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -56,13 +42,7 @@ export default function AdminServicesPage() {
       setError("");
 
       try {
-        const res = await fetch(
-          `${API_URL}/admin/services?status=${status}`
-        );
-
-        if (!res.ok) throw new Error("Failed to load services");
-
-        const data: IService[] = await res.json();
+        const data = await fetchAdminServices(status);
 
         if (!cancelled) setServices(data);
       } catch {
@@ -95,13 +75,7 @@ export default function AdminServicesPage() {
     setError("");
 
     try {
-      const res = await fetch(`${API_URL}/admin/services/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approvalStatus: newStatus }),
-      });
-
-      if (!res.ok) throw new Error("Failed to update service");
+      await updateAdminServiceStatus(id, newStatus);
 
       setServices((previous) =>
         status === "all"

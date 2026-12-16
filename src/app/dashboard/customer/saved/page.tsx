@@ -7,7 +7,8 @@ import { Heart, MapPin, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
-import { getSaved, toggleSaved, type SavedService } from "@/lib/saved-services";
+import { getSaved, toggleSaved } from "@/lib/saved-services";
+import type { SavedService } from "@/types/service";
 
 export default function SavedServicesPage() {
   const { data: session, isPending } = authClient.useSession();

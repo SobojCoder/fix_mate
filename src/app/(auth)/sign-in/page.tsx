@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
-import repairImage from "@/../public/images/repair-hero.jpg";
+import repairImage from "@/../public/images/s1.png"
 import { HiWrenchScrewdriver } from "react-icons/hi2";
 
 import { authClient } from "@/lib/auth/auth-client";

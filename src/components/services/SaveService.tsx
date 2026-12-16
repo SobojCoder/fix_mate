@@ -6,11 +6,8 @@ import { Bookmark } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { authClient } from "@/lib/auth/auth-client";
-import {
-  isSaved,
-  toggleSaved,
-  type SavedService,
-} from "@/lib/saved-services";
+import { isSaved, toggleSaved } from "@/lib/saved-services";
+import type { SavedService } from "@/types/service";
 
 export default function SaveService({ service }: { service: SavedService }) {
   const { data: session } = authClient.useSession();

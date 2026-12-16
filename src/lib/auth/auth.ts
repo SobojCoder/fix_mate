@@ -2,7 +2,7 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { admin } from "better-auth/plugins";
+import { admin, jwt } from "better-auth/plugins";
 import { adminAc, defaultAc, userAc } from "better-auth/plugins/admin/access";
 
 const uri = process.env.BETTER_AUTH_DB_URL!;
@@ -63,5 +63,13 @@ export const auth = betterAuth({
         technician: technicianAc,
       },
     }),
+    jwt(), 
   ],
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 7 * 24 * 60 *60,
+    }
+  }
 });

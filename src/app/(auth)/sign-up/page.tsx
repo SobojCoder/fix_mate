@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
-import repairImage from "@/../public/images/repair-hero.jpg";
+import repairImage from "@/../public/images/s1.png";
 import { HiWrenchScrewdriver } from "react-icons/hi2";
 import AuthToggle from "@/components/authToggle";
 import { authClient } from "@/lib/auth/auth-client";
@@ -25,16 +25,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Label } from "@/components/ui/label";
-
-export type SignUpRole = "Customer" | "Technician";
-
-export type SignUpData = {
-  name: string;
-  email: string;
-  role: SignUpRole;
-  password: string;
-  confirmPassword: string;
-};
+import type { SignUpData, SignUpRole } from "@/types/user";
 
 const roles = [
   {

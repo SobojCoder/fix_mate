@@ -4,18 +4,7 @@
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth/auth-client";
 import Image from "next/image";
-
-type AccountType = "Customer" | "Technician" | "admin";
-
-type UserRow = {
-  id: string;
-  name: string;
-  email: string;
-  image?: string | null;
-  role?: string | null;
-  accountType?: AccountType;
-  createdAt: string | Date;
-};
+import type { AccountType, ManagedUser } from "@/types/user";
 
 /* Values the dropdown can hold — used for the select and for the fallback. */
 const ACCOUNT_TYPES: AccountType[] = ["Customer", "Technician", "admin"];
@@ -36,7 +25,7 @@ export default function TechniciansPage() {
 
   const currentUserId = session?.user.id;
 
-  const [users, setUsers] = useState<UserRow[]>([]);
+  const [users, setUsers] = useState<ManagedUser[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -67,7 +56,7 @@ export default function TechniciansPage() {
       if (error || !data) {
         setError(error?.message || "Failed to load users");
       } else {
-        setUsers(data.users as UserRow[]);
+        setUsers(data.users as ManagedUser[]);
         setTotal(data.total);
       }
 

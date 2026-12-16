@@ -16,18 +16,8 @@ import {
 
 import { authClient } from "@/lib/auth/auth-client";
 import { getSaved } from "@/lib/saved-services";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-interface Booking {
-  _id: string;
-  serviceId: string;
-  serviceTitle: string;
-  preferredDate: string;
-  status: string;
-  createdAt: string;
-}
+import { fetchCustomerBookings } from "@/fetch/bookings";
+import type { Booking } from "@/types/booking";
 
 /* Themed status badges — same scale as the my-booking page */
 const statusStyle = (status: string) => {
@@ -119,13 +109,7 @@ export default function CustomerOverview() {
         /* Saved list lives in localStorage */
         setSavedCount(getSaved(userId).length);
 
-        const res = await fetch(
-          `${API_URL}/repair-requests?customerEmail=${encodeURIComponent(email)}`
-        );
-
-        if (!res.ok) throw new Error();
-
-        const data = await res.json();
+        const data = await fetchCustomerBookings(email);
 
         if (!ignore) setBookings(Array.isArray(data) ? data : []);
       } catch {

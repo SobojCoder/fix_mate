@@ -3,22 +3,8 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
-
-type Payment = {
-  _id: string;
-  bookingId?: string;
-  transactionId?: string;
-  serviceTitle?: string;
-  customerName?: string;
-  customerEmail?: string;
-  amount?: number;
-  currency?: string;
-  paymentStatus?: string;
-  paidAt?: string;
-};
+import { fetchPayments } from "@/fetch/payments";
+import type { Payment } from "@/types/payment";
 
 /* ---------- Icons ---------- */
 
@@ -270,15 +256,7 @@ export default function TechnicianEarningsPage() {
 
     const loadPayments = async () => {
       try {
-        const res = await fetch(`${API_URL}/payments`, {
-          credentials: "include",
-        });
-
-        if (!res.ok) {
-          throw new Error("Failed to load earnings");
-        }
-
-        const data: Payment[] = await res.json();
+        const data = await fetchPayments();
 
         if (!cancelled) {
           setPayments(Array.isArray(data) ? data : []);
