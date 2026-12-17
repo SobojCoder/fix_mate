@@ -9,6 +9,7 @@ import {
   fetchMyBookings,
 } from "@/fetch/bookings";
 import { createCheckoutSession } from "@/fetch/payments";
+import { signInHref } from "@/lib/auth/callback";
 import type { BookingDetail } from "@/types/booking";
 
 const FILTERS = [
@@ -430,7 +431,7 @@ export default function MyBookingsPage() {
                 Your repair requests are linked to your account.
               </p>
               <Link
-                href="/sign-in"
+                href={signInHref("/dashboard/customer/my-booking")}
                 className="mt-6 inline-flex rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-400"
               >
                 Sign in

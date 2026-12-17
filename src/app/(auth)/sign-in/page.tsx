@@ -22,6 +22,12 @@ import { authClient } from "@/lib/auth/auth-client";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import AuthToggle from "@/components/authToggle";
+import {
+  readCallbackUrl,
+  safeCallbackUrl,
+  signUpHref,
+} from "@/lib/auth/callback";
+import { useCallbackUrl } from "@/lib/auth/useCallbackUrl";
 
 export default function SignIn() {
   const router = useRouter();
@@ -29,6 +35,7 @@ export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const callbackUrl = useCallbackUrl();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -60,15 +67,8 @@ export default function SignIn() {
 
         /* Spec: return to the intended page (e.g. ?callbackUrl=/services/id),
            but only accept same-origin paths to avoid open redirects. */
-        const params = new URLSearchParams(window.location.search);
-        const callbackUrl =
-          params.get("callbackUrl") || params.get("redirect") || "";
-        const safeCallback =
-          callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-            ? callbackUrl
-            : "/";
-
-        router.push(safeCallback);
+        const target = callbackUrl || readCallbackUrl(window.location.search);
+        router.push(safeCallbackUrl(target));
       }
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -81,21 +81,16 @@ export default function SignIn() {
     try {
       const { data, error } = await authClient.signIn.social({
         provider: "google",
+        callbackURL: safeCallbackUrl(
+          callbackUrl || readCallbackUrl(window.location.search)
+        ),
       });
     } catch {
       toast.error("Something went wrong. Please try again.");
     }
   };
 
-  const handleSignInWithGithub = async () => {
-    try {
-      const { data, error } = await authClient.signIn.social({
-        provider: "github",
-      });
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    }
-  };
+
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-[#05070D] px-5 py-10 text-white md:px-10">
@@ -316,30 +311,23 @@ export default function SignIn() {
             </div>
 
             {/* Social sign-in (decorative — no OAuth providers are configured) */}
-            <div className="grid grid-cols-2 gap-3">
+            <div>
               <button
                 type="button"
                 onClick={handleSignInWithGoogle}
-                className="flex items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold transition hover:border-[#2563EB]/60 hover:bg-[#2563EB]/10"
+                className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold transition hover:border-[#2563EB]/60 hover:bg-[#2563EB]/10"
               >
                 <span className="text-base font-bold text-[#4285F4]">G</span>
                 Google
               </button>
-              <button
-                type="button"
-                onClick={handleSignInWithGithub}
-                className="flex items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold transition hover:border-[#FFB020]/60 hover:bg-[#FFB020]/10"
-              >
-                <FaGithub size={17} />
-                GitHub
-              </button>
+            
             </div>
 
             {/* Sign-up link */}
             <p className="mt-7 text-center text-sm text-slate-400">
               Don&apos;t have an account?{" "}
               <Link
-                href="/sign-up"
+                href={signUpHref(callbackUrl)}
                 className="font-bold text-[#FFB020] transition hover:text-white"
               >
                 Sign Up

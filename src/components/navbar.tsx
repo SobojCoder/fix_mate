@@ -18,6 +18,7 @@ import {
 import toast from "react-hot-toast";
 import { MdOutlineDashboard } from "react-icons/md";
 import { authClient } from "@/lib/auth/auth-client";
+import { signInHref, signUpHref } from "@/lib/auth/callback";
 import { useThemeDark, applyTheme } from "@/lib/theme";
 
 /*
@@ -31,10 +32,8 @@ import { useThemeDark, applyTheme } from "@/lib/theme";
 const links = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services", dropdown: true },
-  { label: "Track Job", href: "/track-job" },
+  { label: "How It Works", href: "#howFixMateWork", dropdown: true },
   { label: "About", href: "/about" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Contact", href: "/contact" },
 ];
 
 
@@ -338,13 +337,13 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                href="/sign-in"
+                href={signInHref(pathname === "/" ? null : pathname)}
                 className={`hidden rounded-full border px-5 py-2 text-sm font-semibold transition-colors sm:block ${iconBtn}`}
               >
                 Login
               </Link>
               <Link
-                href="/sign-up"
+                href={signUpHref(pathname === "/" ? null : pathname)}
                 className="hidden rounded-full bg-[#FFB020] px-5 py-2 text-sm font-semibold text-[#05070D] transition hover:brightness-110 sm:block"
               >
                 Sign Up

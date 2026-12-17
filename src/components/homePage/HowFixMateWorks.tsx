@@ -41,7 +41,7 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#05070D] px-6 py-20 text-white md:px-12">
+    <section id="howFixMateWork" className="relative overflow-hidden rounded-3xl bg-[#05070D] px-6 py-20 text-white md:px-12">
 
       {/* Heading */}
       <div className="mx-auto mb-16 max-w-2xl text-center">

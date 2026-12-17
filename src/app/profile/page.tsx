@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 
 import Navbar from "@/components/navbar";
 import { authClient } from "@/lib/auth/auth-client";
+import { signInHref } from "@/lib/auth/callback";
 import { FaArrowLeft } from "react-icons/fa";
 import { uploadImage } from "@/fetch/upload";
 import type { ProfileFormState } from "@/types/user";
@@ -65,7 +66,11 @@ export default function ProfilePage() {
 
   /* Not signed in → go to sign in */
   useEffect(() => {
-    if (!isPending && !user) router.replace("/sign-in");
+    if (!isPending && !user) {
+      router.replace(
+        signInHref(window.location.pathname + window.location.search)
+      );
+    }
   }, [isPending, user, router]);
 
   

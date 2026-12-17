@@ -29,7 +29,10 @@ export const authFetch = async(api: string)=>{
 
 export const requireRole = async (role: string) => {
     const session = await getSession();
-    if (!session || session.user.accountType.toLowerCase() !== role.toLowerCase()) {
+    if (!session) {
+        redirect("/sign-in");
+    }
+    if (session.user.accountType.toLowerCase() !== role.toLowerCase()) {
         redirect("/unauthorized");
     }
 }

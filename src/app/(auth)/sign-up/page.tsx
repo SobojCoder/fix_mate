@@ -26,6 +26,12 @@ import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Label } from "@/components/ui/label";
 import type { SignUpData, SignUpRole } from "@/types/user";
+import {
+  readCallbackUrl,
+  safeCallbackUrl,
+  signInHref,
+} from "@/lib/auth/callback";
+import { useCallbackUrl } from "@/lib/auth/useCallbackUrl";
 
 const roles = [
   {
@@ -67,6 +73,7 @@ export default function SignUp() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const callbackUrl = useCallbackUrl();
 
   const strength = getPasswordStrength(password);
 
@@ -102,7 +109,9 @@ export default function SignUp() {
 
       
         toast.success("Account created! Now sign in.");
-        router.push("/sign-in");
+        router.push(
+          signInHref(callbackUrl || readCallbackUrl(window.location.search))
+        );
       
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -113,6 +122,9 @@ export default function SignUp() {
     try {
       const { data, error } = await authClient.signIn.social({
         provider: "google",
+        callbackURL: safeCallbackUrl(
+          callbackUrl || readCallbackUrl(window.location.search)
+        ),
       });
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -123,6 +135,9 @@ export default function SignUp() {
       try {
         const { data, error } = await authClient.signIn.social({
           provider: "github",
+          callbackURL: safeCallbackUrl(
+            callbackUrl || readCallbackUrl(window.location.search)
+          ),
         });
       } catch {
         toast.error("Something went wrong. Please try again.");
@@ -499,7 +514,7 @@ export default function SignUp() {
             <p className="mt-7 text-center text-sm text-slate-400">
               Already have an account?{" "}
               <Link
-                href="/sign-in"
+                href={signInHref(callbackUrl)}
                 className="font-bold text-[#FFB020] transition hover:text-white"
               >
                 Sign in

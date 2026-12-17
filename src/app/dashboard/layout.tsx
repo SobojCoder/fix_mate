@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { signInHref } from "@/lib/auth/callback";
 import {
     ArrowLeftRight,
   BadgeCheck,
@@ -474,7 +475,11 @@ export default function DashboardLayout({
 
   /* Not signed in → go to sign in (same guard as the profile page) */
   useEffect(() => {
-    if (!isPending && !user) router.replace("/sign-in");
+    if (!isPending && !user) {
+      router.replace(
+        signInHref(window.location.pathname + window.location.search)
+      );
+    }
   }, [isPending, user, router]);
 
   /* Escape closes the mobile sidebar */

@@ -159,7 +159,7 @@ export default function PaymentHistory({
     const loadPayments = async () => {
       try {
         const data = await fetchPayments();
-
+        console.log("Fetched Payments:", data); // Log the fetched payments for debugging
         if (!cancelled) {
           setPayments(Array.isArray(data) ? data : []);
         }

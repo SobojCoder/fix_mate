@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import repairImage from "@/../public/images/about.png";
+import { signUpHref } from "@/lib/auth/callback";
 
 
 
@@ -266,7 +267,7 @@ export default function AboutPage() {
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/sign-up"
+                href={signUpHref("/about")}
                 className="inline-flex items-center gap-3 rounded-xl bg-[#FFB020] px-8 py-4 font-bold text-[#05070D] transition hover:bg-[#2563EB] hover:text-white"
               >
                 Get Started Free
