@@ -27,12 +27,16 @@ export const createCheckoutSession = async (
 
 export async function fetchPayments(): Promise<Payment[]> {
   const res = await fetch(`${API_URL}/payments`, {
-    credentials: "include",
     headers: await authHeaders(),
+    cache: "no-store",
   });
 
   if (!res.ok) {
-    throw new Error("Failed to load payments");
+    const error = await res.json().catch(() => null);
+
+    throw new Error(
+      error?.message || "Failed to load payments"
+    );
   }
 
   return res.json();
